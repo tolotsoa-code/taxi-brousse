@@ -1,0 +1,34 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Corbeille{% endblock %}
+{% block body %}
+<div class="page-heading"><div><p class="eyebrow">Restauration</p><h1>Corbeille</h1><p class="subtitle">Les éléments supprimés sont archivés et peuvent être restaurés.</p></div></div>
+{% for resource,rows in collections %}
+    <section class="panel section-spacer">
+        <h2>{{ resources[resource].label }}</h2>
+        {% if rows is empty %}
+            <p class="muted">Aucun élément dans cette rubrique.</p>
+        {% else %}
+            <div class="table-wrap"><table>
+                <thead><tr><th>Élément</th><th>Identifiant</th><th>Action</th></tr></thead>
+                <tbody>{% for row in rows %}
+                    <tr>
+                        <td>
+                            {% if resource == 'passagers' %}{{ row.first_name }} {{ row.last_name }}
+                            {% elseif resource == 'lignes' %}{{ row.name }}
+                            {% elseif resource == 'vehicules' %}{{ row.registration }}
+                            {% elseif resource == 'departs' %}{{ row.route_name }}
+                            {% else %}{{ row.reference }}{% endif %}
+                        </td>
+                        <td>#{{ row.id }}</td>
+                        <td><form method="post" action="{{ base_url }}{{ resource }}/{{ row.id }}/restaurer">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button class="button button-secondary button-small" type="submit">Restaurer</button>
+                        </form></td>
+                    </tr>
+                {% endfor %}</tbody>
+            </table></div>
+        {% endif %}
+    </section>
+{% endfor %}
+{% endblock %}

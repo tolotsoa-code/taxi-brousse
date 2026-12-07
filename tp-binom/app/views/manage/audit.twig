@@ -1,0 +1,21 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Journal des actions{% endblock %}
+{% block body %}
+<div class="page-heading"><div><p class="eyebrow">Administration</p><h1>Journal des actions</h1><p class="subtitle">Les 100 actions les plus récentes.</p></div></div>
+<section class="panel">
+    {% if events is empty %}
+        <div class="empty-state">Aucune action enregistrée.</div>
+    {% else %}
+        <div class="table-wrap"><table>
+            <thead><tr><th>Date</th><th>Compte</th><th>Action</th><th>Rubrique</th><th>Identifiant</th><th>Détails</th></tr></thead>
+            <tbody>{% for event in events %}
+                <tr><td>{{ event.created_at|date('d/m/Y H:i') }}</td><td>{{ event.full_name|default('Compte supprimé') }}</td>
+                    <td>{{ event.action|replace({'inscription':'Inscription','modification_profil':'Profil modifié','modification_mot_de_passe':'Mot de passe modifié','reinitialisation_mot_de_passe':'Mot de passe réinitialisé','enregistrement':'Enregistrement','mise_en_corbeille':'Mise en corbeille','restauration':'Restauration','modification_compte':'Compte modifié'}) }}</td>
+                    <td>{{ event.entity }}</td><td>{{ event.entity_id|default('—') }}</td><td>{{ event.details|default('—') }}</td>
+                </tr>
+            {% endfor %}</tbody>
+        </table></div>
+    {% endif %}
+</section>
+{% endblock %}

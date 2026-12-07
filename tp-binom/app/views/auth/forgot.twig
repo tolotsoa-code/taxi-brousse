@@ -1,0 +1,21 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Mot de passe oublié{% endblock %}
+{% block body %}
+<div class="auth-shell">
+    <section class="auth-card">
+        <p class="eyebrow">Récupération du compte</p>
+        <h1>Mot de passe oublié</h1>
+        {% if notice %}<p class="notice notice-info" role="status">{{ notice }}</p>{% endif %}
+        <p class="subtitle">Saisissez l’adresse e-mail associée au compte. Si le service e-mail est configuré, un lien temporaire sera envoyé.</p>
+        <form class="form-grid section-spacer" method="post" action="{{ base_url }}mot-de-passe-oublie" data-disable-submit="true">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label>Adresse e-mail
+                <input type="email" name="email" autocomplete="email" required>
+            </label>
+            <button class="button button-primary" type="submit">Envoyer le lien</button>
+        </form>
+        <p class="auth-footer"><a href="{{ base_url }}connexion">Retour à la connexion</a></p>
+    </section>
+</div>
+{% endblock %}

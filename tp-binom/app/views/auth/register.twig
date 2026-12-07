@@ -1,0 +1,28 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Créer un compte{% endblock %}
+{% block body %}
+<div class="auth-shell">
+    <section class="auth-card">
+        <p class="eyebrow">Nouveau compte</p>
+        <h1>Rejoindre Tsena Taxi</h1>
+        <p class="subtitle">L’inscription crée un compte employé. Les rôles de gestion sont attribués par un administrateur.</p>
+        {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+        <form class="form-grid section-spacer" method="post" action="{{ base_url }}inscription" data-disable-submit="true">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label>Nom complet
+                <input name="full_name" autocomplete="name" required maxlength="160" value="{{ values.full_name|default('') }}">
+            </label>
+            <label>Adresse e-mail
+                <input type="email" name="email" autocomplete="email" required value="{{ values.email|default('') }}">
+            </label>
+            <label>Mot de passe
+                <input type="password" name="password" autocomplete="new-password" required minlength="15">
+                <span class="muted">Au moins 15 caractères.</span>
+            </label>
+            <button class="button button-primary" type="submit">Créer mon compte</button>
+        </form>
+        <p class="auth-footer">Vous avez déjà un compte ? <a href="{{ base_url }}connexion">Se connecter</a></p>
+    </section>
+</div>
+{% endblock %}

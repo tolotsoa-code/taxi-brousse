@@ -1,0 +1,140 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ meta.label }}{% endblock %}
+{% block body %}
+<div class="page-heading">
+    <div><p class="eyebrow">Gestion</p><h1>{{ meta.label }}</h1><p class="subtitle">{{ listing.total }} résultat(s)</p></div>
+    {% if can_manage or resource == 'reservations' %}
+        <a class="button button-primary" href="{{ base_url }}{{ resource }}/nouveau">+ Ajouter</a>
+    {% endif %}
+</div>
+<section class="panel">
+    <form class="toolbar" method="get" action="{{ base_url }}{{ resource }}">
+        <label>Rechercher
+            <input type="search" name="q" value="{{ filters.q|default('') }}" placeholder="Nom, téléphone, ligne…">
+        </label>
+        {% if resource in ['departs', 'reservations'] %}
+            <label>Statut
+                <select name="status">
+                    <option value="">Tous les statuts</option>
+                    {% if resource == 'departs' %}
+                        <option value="programme" {{ filters.status|default('') == 'programme' ? 'selected' : '' }}>Programmé</option>
+                        <option value="termine" {{ filters.status|default('') == 'termine' ? 'selected' : '' }}>Terminé</option>
+                        <option value="annule" {{ filters.status|default('') == 'annule' ? 'selected' : '' }}>Annulé</option>
+                    {% else %}
+                        <option value="confirmee" {{ filters.status|default('') == 'confirmee' ? 'selected' : '' }}>Confirmée</option>
+                        <option value="annulee" {{ filters.status|default('') == 'annulee' ? 'selected' : '' }}>Annulée</option>
+                    {% endif %}
+                </select>
+            </label>
+            <label>Date
+                <input type="date" name="date" value="{{ filters.date|default('') }}">
+            </label>
+        {% endif %}
+        {% if resource == 'lignes' %}
+            <label>Catégorie
+                <select name="category">
+                    <option value="">Toutes</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}" {{ filters.category|default('') == category.id ? 'selected' : '' }}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        {% endif %}
+        <label>Trier par
+            <select name="sort">
+                {% if resource == 'passagers' %}
+                    <option value="created" {{ listing.sort == 'created' ? 'selected' : '' }}>Date d’ajout</option>
+                    <option value="name" {{ listing.sort == 'name' ? 'selected' : '' }}>Nom</option>
+                    <option value="phone" {{ listing.sort == 'phone' ? 'selected' : '' }}>Téléphone</option>
+                {% elseif resource == 'lignes' %}
+                    <option value="name" {{ listing.sort == 'name' ? 'selected' : '' }}>Nom</option>
+                    <option value="price" {{ listing.sort == 'price' ? 'selected' : '' }}>Tarif</option>
+                    <option value="duration" {{ listing.sort == 'duration' ? 'selected' : '' }}>Durée</option>
+                {% elseif resource == 'vehicules' %}
+                    <option value="registration" {{ listing.sort == 'registration' ? 'selected' : '' }}>Immatriculation</option>
+                    <option value="seats" {{ listing.sort == 'seats' ? 'selected' : '' }}>Places</option>
+                {% elseif resource == 'departs' %}
+                    <option value="departure" {{ listing.sort == 'departure' ? 'selected' : '' }}>Date de départ</option>
+                    <option value="route" {{ listing.sort == 'route' ? 'selected' : '' }}>Ligne</option>
+                {% else %}
+                    <option value="created" {{ listing.sort == 'created' ? 'selected' : '' }}>Date de création</option>
+                    <option value="departure" {{ listing.sort == 'departure' ? 'selected' : '' }}>Date de départ</option>
+                    <option value="amount" {{ listing.sort == 'amount' ? 'selected' : '' }}>Montant</option>
+                {% endif %}
+            </select>
+        </label>
+        <label>Sens
+            <select name="direction">
+                <option value="desc" {{ listing.direction == 'desc' ? 'selected' : '' }}>Décroissant</option>
+                <option value="asc" {{ listing.direction == 'asc' ? 'selected' : '' }}>Croissant</option>
+            </select>
+        </label>
+        <button class="button button-secondary" type="submit">Filtrer</button>
+        <a class="button button-quiet" href="{{ base_url }}{{ resource }}">Effacer</a>
+    </form>
+
+    {% if listing.rows is empty %}
+        <div class="empty-state">Aucun élément ne correspond à votre recherche.</div>
+    {% else %}
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Élément</th>{% for key,label in meta.columns %}<th>{{ label }}</th>{% endfor %}<th>Actions</th></tr></thead>
+                <tbody>
+                {% for row in listing.rows %}
+                    <tr>
+                        <td><a class="table-title" href="{{ base_url }}{{ resource }}/{{ row.id }}">
+                            {% if resource == 'passagers' %}{{ row.first_name }} {{ row.last_name }}
+                            {% elseif resource == 'lignes' %}{{ row.name }}
+                            {% elseif resource == 'vehicules' %}{{ row.registration }}
+                            {% elseif resource == 'departs' %}{{ row.route_name }}
+                            {% else %}{{ row.reference }}{% endif %}
+                        </a></td>
+                        {% for key,label in meta.columns %}
+                            <td>
+                                {% if key == 'active' %}
+                                    <span class="badge {{ row.active ? 'badge-success' : 'badge-warning' }}">{{ row.active ? 'Actif' : 'Inactif' }}</span>
+                                {% elseif key == 'status' %}
+                                    <span class="badge {{ row.status in ['annule', 'annulee'] ? 'badge-danger' : 'badge-success' }}">
+                                        {{ row.status|replace({'programme':'Programmé','termine':'Terminé','annule':'Annulé','confirmee':'Confirmée','annulee':'Annulée'}) }}
+                                    </span>
+                                {% elseif key == 'booked_seats' %}
+                                    {{ row.booked_seats }} / {{ row.seat_count }}
+                                {% elseif key == 'last_name' and resource == 'reservations' %}
+                                    {{ row.first_name }} {{ row.last_name }}
+                                {% elseif key == 'departure_at' or key == 'created_at' %}
+                                    {{ row[key]|date('d/m/Y H:i') }}
+                                {% elseif key == 'base_price' or key == 'total_amount' %}
+                                    {{ row[key]|number_format(0, ',', ' ') }} Ar
+                                {% else %}
+                                    {{ row[key]|default('—') }}
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                        <td class="table-actions">
+                            {% if can_manage %}
+                                <a class="button button-secondary button-small" href="{{ base_url }}{{ resource }}/{{ row.id }}/modifier">Modifier</a>
+                                <a class="button button-quiet button-small" href="{{ base_url }}{{ resource }}/{{ row.id }}/supprimer">Supprimer</a>
+                            {% elseif resource == 'reservations' %}
+                                <a class="button button-secondary button-small" href="{{ base_url }}{{ resource }}/{{ row.id }}/modifier">Modifier</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination">
+            <span class="muted">Page {{ listing.page }} sur {{ listing.pages }}</span>
+            <div class="table-actions">
+                {% if listing.page > 1 %}
+                    <a class="button button-secondary button-small" href="?page={{ listing.page - 1 }}&q={{ filters.q|default('')|url_encode }}&status={{ filters.status|default('')|url_encode }}&date={{ filters.date|default('')|url_encode }}&category={{ filters.category|default('')|url_encode }}&sort={{ listing.sort|url_encode }}&direction={{ listing.direction }}">Précédent</a>
+                {% endif %}
+                {% if listing.page < listing.pages %}
+                    <a class="button button-secondary button-small" href="?page={{ listing.page + 1 }}&q={{ filters.q|default('')|url_encode }}&status={{ filters.status|default('')|url_encode }}&date={{ filters.date|default('')|url_encode }}&category={{ filters.category|default('')|url_encode }}&sort={{ listing.sort|url_encode }}&direction={{ listing.direction }}">Suivant</a>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Mon profil{% endblock %}
+{% block body %}
+<div class="page-heading">
+    <div><p class="eyebrow">Compte</p><h1>Mon profil</h1><p class="subtitle">Modifiez vos informations et sécurisez votre compte.</p></div>
+</div>
+<div class="dashboard-grid">
+    <section class="panel">
+        <h2>Informations personnelles</h2>
+        {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+        <form class="form-grid" method="post" action="{{ base_url }}profil" data-disable-submit="true">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label class="full-width">Nom complet
+                <input name="full_name" autocomplete="name" required maxlength="160" value="{{ profile.full_name }}">
+            </label>
+            <label class="full-width">Adresse e-mail
+                <input type="email" name="email" autocomplete="email" required value="{{ profile.email }}">
+            </label>
+            <div class="full-width"><button class="button button-primary" type="submit">Enregistrer le profil</button></div>
+        </form>
+    </section>
+    <section class="panel">
+        <h2>Changer le mot de passe</h2>
+        {% if password_error %}<p class="notice notice-error" role="alert">{{ password_error }}</p>{% endif %}
+        <form class="form-grid" method="post" action="{{ base_url }}profil/mot-de-passe" data-disable-submit="true">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label class="full-width">Mot de passe actuel
+                <input type="password" name="current_password" autocomplete="current-password" required>
+            </label>
+            <label class="full-width">Nouveau mot de passe (15 caractères minimum)
+                <input type="password" name="new_password" autocomplete="new-password" required minlength="15">
+            </label>
+            <label class="full-width">Confirmer le nouveau mot de passe
+                <input type="password" name="new_password_confirmation" autocomplete="new-password" required minlength="15">
+            </label>
+            <div class="full-width"><button class="button button-primary" type="submit">Changer le mot de passe</button></div>
+        </form>
+    </section>
+</div>
+{% endblock %}

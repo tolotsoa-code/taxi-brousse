@@ -1,0 +1,39 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block body %}
+<div class="page-heading">
+    <div><p class="eyebrow">{{ meta.label }}</p><h1>{{ title }}</h1></div>
+    <div class="table-actions">
+        <a class="button button-secondary" href="{{ base_url }}{{ resource }}">← Liste</a>
+        {% if can_manage or resource == 'reservations' %}
+            <a class="button button-primary" href="{{ base_url }}{{ resource }}/{{ record.id }}/modifier">Modifier</a>
+        {% endif %}
+    </div>
+</div>
+<section class="panel">
+    <dl class="detail-grid">
+        {% for key,value in record %}
+            {% if key not in ['deleted_at', 'password_hash', 'id'] %}
+                <div class="detail-item">
+                    <dt>{{ key|replace({'first_name':'Prénom','last_name':'Nom','phone':'Téléphone','email':'E-mail','address':'Adresse','notes':'Notes','name':'Nom','category_name':'Catégorie','origin_city':'Départ','destination_city':'Arrivée','duration_minutes':'Durée (minutes)','base_price':'Tarif (Ar)','active':'État','registration':'Immatriculation','model':'Modèle','seat_count':'Places','product_id':'Ligne','vehicle_id':'Véhicule','departure_at':'Date de départ','status':'Statut','route_name':'Ligne','booked_seats':'Places réservées','reference':'Référence','customer_id':'Passager','trip_id':'Départ','total_amount':'Total (Ar)','created_by_name':'Saisi par','quantity':'Nombre de places','created_at':'Créé le','updated_at':'Mis à jour le'}) }}</dt>
+                    <dd>
+                        {% if key == 'active' %}{{ value ? 'Actif' : 'Inactif' }}
+                        {% elseif key == 'status' %}{{ value|replace({'programme':'Programmé','termine':'Terminé','annule':'Annulé','confirmee':'Confirmée','annulee':'Annulée'}) }}
+                        {% elseif key in ['base_price', 'total_amount'] %}{{ value|number_format(0, ',', ' ') }} Ar
+                        {% elseif key in ['departure_at', 'created_at', 'updated_at'] %}{{ value|date('d/m/Y H:i') }}
+                        {% elseif key == 'booked_seats' %}{{ value }} / {{ record.seat_count }}
+                        {% else %}{{ value|default('—') }}{% endif %}
+                    </dd>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </dl>
+    {% if can_manage %}
+        <div class="form-actions">
+            <a class="button button-secondary" href="{{ base_url }}{{ resource }}/{{ record.id }}/modifier">Modifier</a>
+            <a class="button button-danger" href="{{ base_url }}{{ resource }}/{{ record.id }}/supprimer">Supprimer</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
