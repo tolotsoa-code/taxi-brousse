@@ -14,9 +14,9 @@
  * the raw array and no $app. Skip full wiring in that CLI context.
  */
 
+use App\Utils\AuthService;
 use App\Utils\Config;
 use App\Utils\DatabaseFactory;
-use App\Utils\TaxiService;
 use Dice\Dice;
 use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
@@ -62,7 +62,7 @@ if (DatabaseFactory::isEnabled($config)) {
         return $db;
     });
 }
-$taxiService = $db instanceof SimplePdo ? new TaxiService($db) : null;
+$authService = $db instanceof SimplePdo ? new AuthService($db) : null;
 
 // ---------------------------------------------------------------------------
 // Twig
@@ -82,7 +82,7 @@ $twig = new Environment($loader, [
 
 $twig->addGlobal('csp_nonce', $nonce);
 $twig->addGlobal('app_env', $config->env());
-// Always trailing slash so {{ base_url }}posts joins correctly under subpaths
+// Always trailing slash so {{ base_url }}profil joins correctly under subpaths
 $twig->addGlobal('base_url', $config->baseUrl());
 
 // Map Flight render → Twig (single documented view path)
@@ -127,8 +127,8 @@ $substitutions = [
 if ($db instanceof SimplePdo) {
     $substitutions[SimplePdo::class] = $db;
 }
-if ($taxiService instanceof TaxiService) {
-    $substitutions[TaxiService::class] = $taxiService;
+if ($authService instanceof AuthService) {
+    $substitutions[AuthService::class] = $authService;
 }
 
 $container = $container->addRule('*', [
@@ -142,8 +142,8 @@ $container = $container->addRule(Session::class, ['shared' => true]);
 if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);
 }
-if ($taxiService instanceof TaxiService) {
-    $container = $container->addRule(TaxiService::class, ['shared' => true]);
+if ($authService instanceof AuthService) {
+    $container = $container->addRule(AuthService::class, ['shared' => true]);
 }
 
 $app->registerContainerHandler(function ($class, $params) use ($container) {

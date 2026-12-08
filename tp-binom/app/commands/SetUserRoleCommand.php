@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Utils\AuthService;
 use App\Utils\Config;
 use App\Utils\DatabaseFactory;
 use App\Utils\Env;
 use flight\commands\AbstractBaseCommand;
+use InvalidArgumentException;
 
 /**
- * Assign an account role during local project setup.
+ * Assign an account role during local setup.
  *
  * Usage: php runway user-role email@example.test administrateur
  */
@@ -21,7 +23,7 @@ class SetUserRoleCommand extends AbstractBaseCommand
      */
     public function __construct(array $config)
     {
-        parent::__construct('user-role', 'Assign a taxi-brousse account role', $config);
+        parent::__construct('user-role', 'Assign an account role', $config);
         $this->addArgument('email', self::REQUIRED, 'Registered account email');
         $this->addArgument('role', self::REQUIRED, 'utilisateur, gestionnaire or administrateur');
     }
@@ -60,24 +62,24 @@ class SetUserRoleCommand extends AbstractBaseCommand
         }
         $config = new Config(Config::mergeEnv($fileConfig, $_ENV));
         $db = DatabaseFactory::create($config);
-        $statement = $db->prepare('SELECT id FROM users WHERE email = ?');
+        $statement = $db->prepare('SELECT id, is_active FROM users WHERE email = ?');
         if ($statement === false) {
             throw new \RuntimeException('Unable to prepare user lookup.');
         }
         $statement->execute([$email]);
-        $userId = $statement->fetchColumn();
-        if ($userId === false) {
+        $user = $statement->fetch(\PDO::FETCH_ASSOC);
+        if (!is_array($user)) {
             $io->error('No account matches that email address.', true);
             return;
         }
 
-        $statement = $db->prepare(
-            'UPDATE users SET role = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?'
-        );
-        if ($statement === false) {
-            throw new \RuntimeException('Unable to prepare role update.');
+        try {
+            $auth = new AuthService($db);
+            $auth->updateUserRole((int) $user['id'], $role, (int) $user['is_active'] === 1);
+        } catch (InvalidArgumentException $e) {
+            $io->error($e->getMessage(), true);
+            return;
         }
-        $statement->execute([$role, (int) $userId]);
 
         $io->ok('Role assigned to ' . $email . ': ' . $role, true);
     }

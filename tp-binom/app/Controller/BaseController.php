@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Utils\TaxiService;
+use App\Utils\AuthService;
 use flight\Engine;
 use flight\Session;
 
@@ -16,22 +16,19 @@ abstract class BaseController
     /** @var Session */
     protected $session;
 
-    /** @var TaxiService */
-    protected $taxi;
+    /** @var AuthService */
+    protected $auth;
 
     /**
      * @param Engine $app
      */
-    public function __construct(Engine $app, Session $session, TaxiService $taxi)
+    public function __construct(Engine $app, Session $session, AuthService $auth)
     {
         $this->app = $app;
         $this->session = $session;
-        $this->taxi = $taxi;
+        $this->auth = $auth;
     }
 
-    /**
-     * @return array<string,mixed>|null
-     */
     /**
      * @param array<int,string> $roles
      * @return array<string,mixed>|null
@@ -39,7 +36,7 @@ abstract class BaseController
     protected function requireUser(array $roles = []): ?array
     {
         $id = (int) $this->session->get('user_id', 0);
-        $user = $id > 0 ? $this->taxi->userById($id) : null;
+        $user = $id > 0 ? $this->auth->userById($id) : null;
         if ($user === null || (int) $user['is_active'] !== 1) {
             $this->session->delete('user_id');
             $this->flash('error', 'Veuillez vous connecter pour accéder à cette page.');
@@ -98,7 +95,7 @@ abstract class BaseController
         if ($id < 1) {
             return null;
         }
-        $user = $this->taxi->userById($id);
+        $user = $this->auth->userById($id);
         return $user !== null && (int) $user['is_active'] === 1 ? $user : null;
     }
 

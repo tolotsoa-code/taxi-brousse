@@ -1,51 +1,27 @@
 {% extends 'layout.twig' %}
 
-{% block title %}Tableau de bord{% endblock %}
+{% block title %}Mon compte{% endblock %}
 {% block body %}
 <div class="page-heading">
     <div>
-        <p class="eyebrow">Aperçu de l’activité</p>
-        <h1>Bonjour {{ current_user.full_name|split(' ')|first }}</h1>
-        <p class="subtitle">Suivez les départs et les réservations de votre agence.</p>
+        <p class="eyebrow">Espace personnel</p>
+        <h1>Bonjour {{ user.full_name|split(' ')|first }}</h1>
+        <p class="subtitle">Consultez les informations et les paramètres de votre compte.</p>
     </div>
-    <a class="button button-primary" href="{{ base_url }}reservations/nouveau">+ Nouvelle réservation</a>
 </div>
-<section class="stats-grid" aria-label="Indicateurs clés">
-    <article class="stat-card"><span class="stat-label">Passagers inscrits</span><strong class="stat-value">{{ stats.customers }}</strong></article>
-    <article class="stat-card"><span class="stat-label">Départs programmés</span><strong class="stat-value">{{ stats.trips }}</strong></article>
-    <article class="stat-card"><span class="stat-label">Réservations confirmées</span><strong class="stat-value">{{ stats.orders }}</strong></article>
-    {% if stats.revenue is defined %}<article class="stat-card"><span class="stat-label">Recettes du mois</span><strong class="stat-value">{{ stats.revenue|number_format(0, ',', ' ') }} Ar</strong></article>{% endif %}
-</section>
-<div class="dashboard-grid">
-    <section class="panel">
-        <h2>Recettes des sept derniers jours</h2>
-        {% if chart is empty %}
-            <div class="empty-state">Les recettes apparaîtront ici après les premières réservations confirmées.</div>
-        {% else %}
-            {% set max_total = 1 %}
-            {% for item in chart %}{% if item.total > max_total %}{% set max_total = item.total %}{% endif %}{% endfor %}
-            <div class="chart-list" role="img" aria-label="Graphique des recettes par jour">
-                {% for item in chart %}
-                    <div class="chart-row">
-                        <span>{{ item.label|date('d/m') }}</span>
-                        <progress class="chart-progress" max="{{ max_total }}" value="{{ item.total }}">{{ item.total }}</progress>
-                        <strong>{{ item.total|number_format(0, ',', ' ') }} Ar</strong>
-                    </div>
-                {% endfor %}
-            </div>
+<section class="panel account-summary">
+    <h2>Informations du compte</h2>
+    <dl class="detail-grid">
+        <div class="detail-item"><dt>Nom</dt><dd>{{ user.full_name }}</dd></div>
+        <div class="detail-item"><dt>Adresse e-mail</dt><dd>{{ user.email }}</dd></div>
+        <div class="detail-item"><dt>Rôle</dt><dd>{{ user.role|capitalize }}</dd></div>
+        <div class="detail-item"><dt>État</dt><dd>{{ user.is_active ? 'Actif' : 'Désactivé' }}</dd></div>
+    </dl>
+    <div class="form-actions">
+        <a class="button button-secondary" href="{{ base_url }}profil">Modifier mon profil</a>
+        {% if user.role == 'administrateur' %}
+            <a class="button button-primary" href="{{ base_url }}admin/comptes">Gérer les rôles</a>
         {% endif %}
-    </section>
-    <section class="panel">
-        <h2>Accès rapide</h2>
-        <div class="quick-links">
-            <a class="quick-link" href="{{ base_url }}departs">Départs<span>Consulter le planning</span></a>
-            <a class="quick-link" href="{{ base_url }}reservations">Réservations<span>Rechercher un billet</span></a>
-            <a class="quick-link" href="{{ base_url }}passagers">Passagers<span>Fiches clients</span></a>
-            <a class="quick-link" href="{{ base_url }}lignes">Lignes<span>Trajets et tarifs</span></a>
-        </div>
-    </section>
-</div>
-{% if not is_manager %}
-    <p class="role-note section-spacer">Votre compte employé peut créer des réservations et consulter les informations nécessaires à la vente.</p>
-{% endif %}
+    </div>
+</section>
 {% endblock %}

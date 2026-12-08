@@ -4,9 +4,9 @@
 {% block body %}
 <div class="auth-shell">
     <section class="auth-card">
-        <p class="eyebrow">Espace équipe</p>
+        <p class="eyebrow">Espace personnel</p>
         <h1>Connexion</h1>
-        <p class="subtitle">Accédez à la gestion des départs et des réservations.</p>
+        <p class="subtitle">Connectez-vous pour accéder à votre compte.</p>
         {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
         <form class="form-grid section-spacer" method="post" action="{{ base_url }}connexion" data-disable-submit="true">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

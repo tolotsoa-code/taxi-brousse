@@ -1,0 +1,39 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Comptes et rôles{% endblock %}
+{% block body %}
+<div class="page-heading">
+    <div><p class="eyebrow">Administration</p><h1>Comptes et rôles</h1><p class="subtitle">Seuls les administrateurs peuvent modifier les rôles et l’état des comptes.</p></div>
+</div>
+<section class="panel">
+    {% if users is empty %}
+        <div class="empty-state">Aucun compte utilisateur.</div>
+    {% else %}
+        <div class="table-wrap"><table>
+            <thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>État</th><th>Inscription</th><th>Action</th></tr></thead>
+            <tbody>{% for account in users %}
+                <tr>
+                    <td>{{ account.full_name }}</td>
+                    <td>{{ account.email }}</td>
+                    <td>
+                        <label class="sr-only" for="role-{{ account.id }}">Rôle de {{ account.full_name }}</label>
+                        <select id="role-{{ account.id }}" name="role" form="update-account-{{ account.id }}">
+                            <option value="utilisateur" {{ account.role == 'utilisateur' ? 'selected' : '' }}>Utilisateur</option>
+                            <option value="gestionnaire" {{ account.role == 'gestionnaire' ? 'selected' : '' }}>Gestionnaire</option>
+                            <option value="administrateur" {{ account.role == 'administrateur' ? 'selected' : '' }}>Administrateur</option>
+                        </select>
+                    </td>
+                    <td><label class="check-row"><input type="checkbox" name="is_active" value="1" form="update-account-{{ account.id }}" {{ account.is_active ? 'checked' : '' }}> Actif</label></td>
+                    <td>{{ account.created_at|date('d/m/Y') }}</td>
+                    <td>
+                        <form id="update-account-{{ account.id }}" method="post" action="{{ base_url }}admin/comptes/{{ account.id }}" data-disable-submit="true">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button class="button button-secondary button-small" type="submit">Enregistrer</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}</tbody>
+        </table></div>
+    {% endif %}
+</section>
+{% endblock %}

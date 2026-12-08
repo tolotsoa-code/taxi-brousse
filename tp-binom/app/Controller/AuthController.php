@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Utils\AuthService;
 use App\Utils\Config;
-use App\Utils\TaxiService;
 use flight\Engine;
 use flight\Session;
 use InvalidArgumentException;
@@ -18,9 +18,9 @@ class AuthController extends BaseController
     /**
      * @param Engine $app
      */
-    public function __construct(Engine $app, Session $session, TaxiService $taxi, Config $config)
+    public function __construct(Engine $app, Session $session, AuthService $auth, Config $config)
     {
-        parent::__construct($app, $session, $taxi);
+        parent::__construct($app, $session, $auth);
         $this->config = $config;
     }
 
@@ -40,7 +40,7 @@ class AuthController extends BaseController
         }
         $data = $this->input();
         try {
-            $id = $this->taxi->register(
+            $id = $this->auth->register(
                 (string) ($data['full_name'] ?? ''),
                 (string) ($data['email'] ?? ''),
                 (string) ($data['password'] ?? '')
@@ -73,7 +73,7 @@ class AuthController extends BaseController
             return;
         }
         $data = $this->input();
-        $user = $this->taxi->userByEmail((string) ($data['email'] ?? ''));
+        $user = $this->auth->userByEmail((string) ($data['email'] ?? ''));
         if ($user === null || (int) $user['is_active'] !== 1
             || !password_verify((string) ($data['password'] ?? ''), (string) $user['password_hash'])) {
             $this->renderPage('auth/login', [
@@ -117,7 +117,7 @@ class AuthController extends BaseController
         $validAppUrl = filter_var($appUrl, FILTER_VALIDATE_URL) !== false
             && preg_match('#^https?://#i', $appUrl) === 1;
         $reset = $validMailFrom && $validAppUrl
-            ? $this->taxi->createPasswordReset((string) ($data['email'] ?? ''))
+            ? $this->auth->createPasswordReset((string) ($data['email'] ?? ''))
             : null;
         if ($reset !== null) {
             $link = $appUrl . '/reinitialiser/' . rawurlencode($reset['token']);
@@ -130,10 +130,10 @@ class AuthController extends BaseController
                 implode("\r\n", $headers)
             );
             if (!$sent) {
-                error_log('Taxi-brousse password reset email could not be delivered.');
+                error_log('Password reset email could not be delivered.');
             }
         } elseif (!$validMailFrom || !$validAppUrl) {
-            error_log('Taxi-brousse password reset requires APP_URL and MAIL_FROM configuration.');
+            error_log('Password reset requires APP_URL and MAIL_FROM configuration.');
         }
         $this->renderPage('auth/forgot', [
             'title' => 'Mot de passe oublié',
@@ -156,7 +156,7 @@ class AuthController extends BaseController
             if (($data['password'] ?? '') !== ($data['password_confirmation'] ?? '')) {
                 throw new InvalidArgumentException('Les deux mots de passe ne correspondent pas.');
             }
-            $this->taxi->resetPassword($token, (string) ($data['password'] ?? ''));
+            $this->auth->resetPassword($token, (string) ($data['password'] ?? ''));
             $this->flash('success', 'Mot de passe modifié. Vous pouvez vous connecter.');
             $this->app->redirect('/connexion');
         } catch (InvalidArgumentException $e) {
@@ -185,7 +185,7 @@ class AuthController extends BaseController
         }
         $data = $this->input();
         try {
-            $this->taxi->updateProfile(
+            $this->auth->updateProfile(
                 (int) $user['id'],
                 (string) ($data['full_name'] ?? ''),
                 (string) ($data['email'] ?? '')
@@ -212,7 +212,7 @@ class AuthController extends BaseController
             if (($data['new_password'] ?? '') !== ($data['new_password_confirmation'] ?? '')) {
                 throw new InvalidArgumentException('Les deux nouveaux mots de passe ne correspondent pas.');
             }
-            $this->taxi->changePassword(
+            $this->auth->changePassword(
                 (int) $user['id'],
                 (string) ($data['current_password'] ?? ''),
                 (string) ($data['new_password'] ?? '')

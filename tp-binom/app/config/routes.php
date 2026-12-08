@@ -8,9 +8,9 @@
  * @var \App\Utils\Config $config
  */
 
+use App\Controller\AccountController;
 use App\Controller\AuthController;
 use App\Controller\DashboardController;
-use App\Controller\ManagementController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
@@ -34,19 +34,6 @@ $router->group('', function (Router $router) use ($config) {
     $router->post('/profil', [AuthController::class, 'updateProfile']);
     $router->post('/profil/mot-de-passe', [AuthController::class, 'changePassword']);
 
-    $router->get('/corbeille', [ManagementController::class, 'trash']);
-
-    $router->get('/@resource:[a-z]+', [ManagementController::class, 'index']);
-    $router->get('/@resource:[a-z]+/nouveau', [ManagementController::class, 'createForm']);
-    $router->post('/@resource:[a-z]+/nouveau', [ManagementController::class, 'create']);
-    $router->get('/@resource:[a-z]+/@id:[0-9]+', [ManagementController::class, 'show']);
-    $router->get('/@resource:[a-z]+/@id:[0-9]+/modifier', [ManagementController::class, 'editForm']);
-    $router->post('/@resource:[a-z]+/@id:[0-9]+/modifier', [ManagementController::class, 'update']);
-    $router->get('/@resource:[a-z]+/@id:[0-9]+/supprimer', [ManagementController::class, 'confirmDelete']);
-    $router->post('/@resource:[a-z]+/@id:[0-9]+/supprimer', [ManagementController::class, 'delete']);
-    $router->post('/@resource:[a-z]+/@id:[0-9]+/restaurer', [ManagementController::class, 'restore']);
-
-    $router->get('/admin/comptes', [ManagementController::class, 'users']);
-    $router->post('/admin/comptes/@id:[0-9]+', [ManagementController::class, 'updateUser']);
-    $router->get('/admin/journal', [ManagementController::class, 'audit']);
+    $router->get('/admin/comptes', [AccountController::class, 'index']);
+    $router->post('/admin/comptes/@id:[0-9]+', [AccountController::class, 'updateRole']);
 }, [SecurityHeadersMiddleware::class]);

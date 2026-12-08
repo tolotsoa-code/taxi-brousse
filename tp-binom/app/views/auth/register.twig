@@ -5,8 +5,8 @@
 <div class="auth-shell">
     <section class="auth-card">
         <p class="eyebrow">Nouveau compte</p>
-        <h1>Rejoindre Tsena Taxi</h1>
-        <p class="subtitle">L’inscription crée un compte employé. Les rôles de gestion sont attribués par un administrateur.</p>
+        <h1>Créer un compte</h1>
+        <p class="subtitle">Un nouveau compte reçoit le rôle utilisateur. Un administrateur peut ensuite attribuer un autre rôle.</p>
         {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
         <form class="form-grid section-spacer" method="post" action="{{ base_url }}inscription" data-disable-submit="true">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

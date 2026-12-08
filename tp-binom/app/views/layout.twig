@@ -4,36 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#153a37">
-    <title>{% block title %}Taxi-brousse{% endblock %} · Tsena Taxi</title>
+    <title>{% block title %}Gestion des accès{% endblock %} · Comptes</title>
     <link rel="stylesheet" href="{{ base_url }}assets/app.css">
     {% block head %}{% endblock %}
 </head>
 <body>
     <header class="topbar">
         <a class="brand" href="{{ base_url }}">
-            <span class="brand-mark" aria-hidden="true">T</span>
-            <span><strong>Tsena Taxi</strong><small>Gestion de transport</small></span>
+            <span class="brand-mark" aria-hidden="true">A</span>
+            <span><strong>Comptes</strong><small>Authentification et rôles</small></span>
         </a>
         {% if current_user %}
             <nav class="main-nav" aria-label="Navigation principale">
-                <a href="{{ base_url }}">Tableau de bord</a>
-                <a href="{{ base_url }}reservations">Réservations</a>
-                <a href="{{ base_url }}departs">Départs</a>
-                <a href="{{ base_url }}passagers">Passagers</a>
-                <a href="{{ base_url }}lignes">Lignes</a>
-                <a href="{{ base_url }}vehicules">Véhicules</a>
-                {% if current_user.role in ['gestionnaire', 'administrateur'] %}
-                    <a href="{{ base_url }}corbeille">Corbeille</a>
-                {% endif %}
+                <a href="{{ base_url }}">Mon compte</a>
                 {% if current_user.role == 'administrateur' %}
-                    <a href="{{ base_url }}admin/comptes">Comptes</a>
-                    <a href="{{ base_url }}admin/journal">Journal</a>
+                    <a href="{{ base_url }}admin/comptes">Comptes et rôles</a>
                 {% endif %}
             </nav>
             <div class="user-menu">
                 <a href="{{ base_url }}profil" class="user-chip">
                     <span class="avatar">{{ current_user.full_name|slice(0, 1)|upper }}</span>
-                    <span>{{ current_user.full_name }}<small>{{ current_user.role|replace({'utilisateur':'Employé','gestionnaire':'Gestionnaire','administrateur':'Administrateur'}) }}</small></span>
+                    <span>{{ current_user.full_name }}<small>{{ current_user.role|capitalize }}</small></span>
                 </a>
                 <form method="post" action="{{ base_url }}deconnexion">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -53,7 +44,7 @@
         {% endif %}
         {% block body %}{% endblock %}
     </main>
-    <footer class="footer">Tsena Taxi <span>·</span> Gestion des trajets et réservations</footer>
+    <footer class="footer">Gestion des comptes et des rôles</footer>
     <script src="{{ base_url }}assets/app.js" nonce="{{ csp_nonce }}" defer></script>
 </body>
 </html>

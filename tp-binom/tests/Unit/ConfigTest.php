@@ -43,8 +43,8 @@ class ConfigTest extends TestCase
         $env = [
             'APP_ENV' => 'production',
             'APP_DEBUG' => 'false',
-            'APP_URL' => 'https://taxi.example.test',
-            'MAIL_FROM' => 'noreply@taxi.example.test',
+            'APP_URL' => 'https://accounts.example.test',
+            'MAIL_FROM' => 'noreply@accounts.example.test',
             'DB_HOST' => 'db.internal',
             'DB_PASSWORD' => 'secret',
             'IGNORED_VAR' => 'nope',
@@ -55,8 +55,8 @@ class ConfigTest extends TestCase
 
         $this->assertSame('production', $config->env());
         $this->assertFalse($config->isDebug());
-        $this->assertSame('https://taxi.example.test', $config->get('app.url'));
-        $this->assertSame('noreply@taxi.example.test', $config->get('mail.from'));
+        $this->assertSame('https://accounts.example.test', $config->get('app.url'));
+        $this->assertSame('noreply@accounts.example.test', $config->get('mail.from'));
         $this->assertSame('db.internal', $config->get('database.host'));
         $this->assertSame('secret', $config->get('database.password'));
         $this->assertSame('sqlite', $config->get('database.driver'));
