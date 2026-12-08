@@ -16,7 +16,7 @@ php runway migrate
 composer start
 ```
 
-Ouvrir <http://localhost:8000>. Le projet utilise SQLite par défaut. Pour MySQL, configurer `DB_DRIVER=mysql`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME` et `DB_PASSWORD` dans `.env`, puis lancer les migrations.
+Ouvrir [http://localhost:8000](http://localhost:8000). Le projet utilise SQLite par défaut. Pour MySQL, configurer `DB_DRIVER=mysql`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME` et `DB_PASSWORD` dans `.env`, puis lancer les migrations.
 
 Extensions PHP requises : `json`, `pdo`, `pdo_sqlite`, `mbstring`, `dom`, `xml` et `xmlwriter`. `pdo_mysql` est nécessaire avec MySQL. `dom`, `xml` et `xmlwriter` servent aussi aux outils de test.
 
