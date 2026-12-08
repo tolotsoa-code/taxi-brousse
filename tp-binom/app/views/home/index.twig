@@ -1,0 +1,72 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Accueil{% endblock %}
+{% block body %}
+<div class="home-shell">
+    <section class="home-hero">
+        <div class="hero-copy">
+            <p class="eyebrow">Bienvenue à bord</p>
+            <h1>Votre prochain voyage commence ici.</h1>
+            <p class="subtitle">Découvrez les destinations et préparez votre prochain trajet en taxi-brousse.</p>
+            <div class="form-actions">
+                <a class="button button-primary" href="{{ base_url }}reservation">Réserver un trajet</a>
+                <a class="button button-secondary" href="#destinations">Explorer les destinations</a>
+            </div>
+        </div>
+        <div class="hero-illustration" aria-hidden="true">
+            <span class="sun"></span>
+            <span class="hill hill-back"></span>
+            <span class="hill hill-front"></span>
+            <span class="road"></span>
+            <span class="bus">TAXI<br><strong>BROUSSE</strong></span>
+        </div>
+    </section>
+
+    <section class="home-section" id="destinations">
+        <div class="section-heading">
+            <p class="eyebrow">Où souhaitez-vous aller ?</p>
+            <h2>Destinations</h2>
+            <p class="subtitle">Les informations sur les destinations et les trajets seront bientôt disponibles.</p>
+        </div>
+        <div class="info-card-grid">
+            <article class="info-card">
+                <span class="info-icon" aria-hidden="true">⌖</span>
+                <h3>Parcourez les destinations</h3>
+                <p>Retrouvez ici les villes desservies et les détails des trajets.</p>
+            </article>
+            <article class="info-card">
+                <span class="info-icon" aria-hidden="true">◷</span>
+                <h3>Préparez votre départ</h3>
+                <p>Les horaires et disponibilités seront affichés lorsque le service de réservation sera activé.</p>
+            </article>
+            <article class="info-card">
+                <span class="info-icon" aria-hidden="true">↗</span>
+                <h3>Voyagez simplement</h3>
+                <p>Connectez-vous pour accéder à l’espace de réservation.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="home-section offers-section" id="offres">
+        <div class="section-heading">
+            <p class="eyebrow">À découvrir</p>
+            <h2>Offres</h2>
+            <p class="subtitle">Les offres et tarifs seront présentés ici dès qu’ils seront disponibles.</p>
+        </div>
+        <a class="text-link" href="{{ base_url }}reservation">Accéder à la réservation <span aria-hidden="true">→</span></a>
+    </section>
+
+    <section class="home-section help-section" id="aide">
+        <div>
+            <p class="eyebrow">Besoin d’aide ?</p>
+            <h2>Comment réserver ?</h2>
+            <p class="subtitle">Choisissez « Réservation » et connectez-vous. Vous serez ensuite dirigé vers l’espace de réservation.</p>
+        </div>
+        {% if current_user %}
+            <a class="button button-secondary" href="{{ base_url }}reservation">Accéder à la réservation</a>
+        {% else %}
+            <a class="button button-secondary" href="{{ base_url }}connexion">Se connecter</a>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

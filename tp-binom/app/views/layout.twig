@@ -4,28 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#153a37">
-    <title>{% block title %}Gestion des accès{% endblock %} · Comptes</title>
+    <title>{% block title %}Taxi Brousse{% endblock %} · Taxi Brousse</title>
     <link rel="stylesheet" href="{{ base_url }}assets/app.css">
     {% block head %}{% endblock %}
 </head>
 <body>
     <header class="topbar">
         <a class="brand" href="{{ base_url }}">
-            <span class="brand-mark" aria-hidden="true">A</span>
-            <span><strong>Comptes</strong><small>Authentification et rôles</small></span>
+            <span class="brand-mark" aria-hidden="true">T</span>
+            <span><strong>Taxi Brousse</strong><small>Voyagez en toute simplicité</small></span>
         </a>
+        <nav class="main-nav public-nav" aria-label="Navigation principale">
+            <a href="{{ base_url }}">Accueil</a>
+            <a href="{{ base_url }}#destinations">Destinations</a>
+            <a href="{{ base_url }}#offres">Offres</a>
+            <a href="{{ base_url }}#aide">Aide</a>
+            <a href="{{ base_url }}reservation">Réservation</a>
+        </nav>
         {% if current_user %}
-            <nav class="main-nav" aria-label="Navigation principale">
-                <a href="{{ base_url }}">Mon compte</a>
-                {% if current_user.role == 'administrateur' %}
-                    <a href="{{ base_url }}admin/comptes">Comptes et rôles</a>
-                {% endif %}
-            </nav>
             <div class="user-menu">
+                <a class="button button-secondary button-small" href="{{ base_url }}compte">Mon compte</a>
                 <a href="{{ base_url }}profil" class="user-chip">
                     <span class="avatar">{{ current_user.full_name|slice(0, 1)|upper }}</span>
                     <span>{{ current_user.full_name }}<small>{{ current_user.role|capitalize }}</small></span>
                 </a>
+                {% if current_user.role == 'administrateur' %}
+                    <a class="button button-secondary button-small" href="{{ base_url }}admin/comptes">Comptes</a>
+                {% endif %}
                 <form method="post" action="{{ base_url }}deconnexion">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     <button class="button button-quiet button-small" type="submit">Déconnexion</button>
@@ -33,8 +38,7 @@
             </div>
         {% else %}
             <nav class="guest-nav" aria-label="Navigation principale">
-                <a href="{{ base_url }}connexion">Connexion</a>
-                <a class="button button-primary button-small" href="{{ base_url }}inscription">Créer un compte</a>
+                <a class="button button-primary button-small" href="{{ base_url }}connexion">Se connecter</a>
             </nav>
         {% endif %}
     </header>
@@ -44,7 +48,7 @@
         {% endif %}
         {% block body %}{% endblock %}
     </main>
-    <footer class="footer">Gestion des comptes et des rôles</footer>
+    <footer class="footer">Taxi Brousse · Voyagez en toute simplicité</footer>
     <script src="{{ base_url }}assets/app.js" nonce="{{ csp_nonce }}" defer></script>
 </body>
 </html>
