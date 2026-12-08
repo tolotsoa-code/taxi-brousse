@@ -21,6 +21,8 @@ $router->group('', function (Router $router) use ($config) {
     }
 
     $router->get('/', [DashboardController::class, 'index']);
+    $router->get('/compte', [DashboardController::class, 'account']);
+    $router->get('/reservation', [DashboardController::class, 'reservation']);
     $router->get('/inscription', [AuthController::class, 'registerForm']);
     $router->post('/inscription', [AuthController::class, 'register']);
     $router->get('/connexion', [AuthController::class, 'loginForm']);
