@@ -1,0 +1,26 @@
+0-creation de base de donnee sqlite [x]
+
+1-autentification 
+    -page de connexion , [x]
+    -deconnection ,      [x]
+    -creation de compte  [x]
+
+2-creation de chaque page :
+    -accueil             [en cours]
+            -visuel de la page avec des image []
+            -recherche de destination []
+            -liste de point de depart []
+            -liste de destination avec frais  []
+            -selection de date de depart pour le le point de depart et le point de destination []
+            -page de connexion si c'est pas connecter []
+
+    -destination
+            -premier contenue header []
+            -liste de tout les point de depart a selectionner (ce liste viens de la base ) []
+            -recherche []
+            -liste de destination ratacher avec le point de depart selectionner 
+
+    -offres
+    -aide
+    -reseration    
+    -client

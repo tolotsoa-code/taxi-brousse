@@ -10,7 +10,7 @@
             <p class="subtitle">Découvrez les destinations et préparez votre prochain trajet en taxi-brousse.</p>
             <div class="form-actions">
                 <a class="button button-primary" href="{{ base_url }}reservation">Réserver un trajet</a>
-                <a class="button button-secondary" href="#destinations">Explorer les destinations</a>
+                <a class="button button-secondary" href="{{ base_url }}destinations">Explorer les destinations</a>
             </div>
         </div>
         <div class="hero-illustration" aria-hidden="true">
@@ -26,25 +26,9 @@
         <div class="section-heading">
             <p class="eyebrow">Où souhaitez-vous aller ?</p>
             <h2>Destinations</h2>
-            <p class="subtitle">Les informations sur les destinations et les trajets seront bientôt disponibles.</p>
+            <p class="subtitle">Consultez les villes disponibles dans la liste des destinations.</p>
         </div>
-        <div class="info-card-grid">
-            <article class="info-card">
-                <span class="info-icon" aria-hidden="true">⌖</span>
-                <h3>Parcourez les destinations</h3>
-                <p>Retrouvez ici les villes desservies et les détails des trajets.</p>
-            </article>
-            <article class="info-card">
-                <span class="info-icon" aria-hidden="true">◷</span>
-                <h3>Préparez votre départ</h3>
-                <p>Les horaires et disponibilités seront affichés lorsque le service de réservation sera activé.</p>
-            </article>
-            <article class="info-card">
-                <span class="info-icon" aria-hidden="true">↗</span>
-                <h3>Voyagez simplement</h3>
-                <p>Connectez-vous pour accéder à l’espace de réservation.</p>
-            </article>
-        </div>
+        <a class="button button-secondary" href="{{ base_url }}destinations">Voir les villes</a>
     </section>
 
     <section class="home-section offers-section" id="offres">
