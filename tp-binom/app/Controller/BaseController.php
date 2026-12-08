@@ -33,12 +33,15 @@ abstract class BaseController
      * @param array<int,string> $roles
      * @return array<string,mixed>|null
      */
-    protected function requireUser(array $roles = []): ?array
+    protected function requireUser(array $roles = [], ?string $returnTo = null): ?array
     {
         $id = (int) $this->session->get('user_id', 0);
         $user = $id > 0 ? $this->auth->userById($id) : null;
         if ($user === null || (int) $user['is_active'] !== 1) {
             $this->session->delete('user_id');
+            if ($returnTo !== null) {
+                $this->session->set('intended_url', $returnTo);
+            }
             $this->flash('error', 'Veuillez vous connecter pour accéder à cette page.');
             $this->app->redirect('/connexion');
             return null;
@@ -48,6 +51,15 @@ abstract class BaseController
             return null;
         }
         return $user;
+    }
+
+    protected function redirectAfterLogin(): void
+    {
+        $destination = (string) $this->session->get('intended_url', '');
+        $this->session->delete('intended_url');
+        $allowedDestinations = ['/reservation', '/profil', '/admin/comptes'];
+
+        $this->app->redirect(in_array($destination, $allowedDestinations, true) ? $destination : '/compte');
     }
 
     protected function verifyCsrf(): bool

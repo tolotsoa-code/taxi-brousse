@@ -27,7 +27,7 @@ class AuthController extends BaseController
     public function registerForm(): void
     {
         if ($this->currentUser() !== null) {
-            $this->app->redirect('/');
+            $this->app->redirect('/compte');
             return;
         }
         $this->renderPage('auth/register', ['title' => 'Créer un compte']);
@@ -48,7 +48,7 @@ class AuthController extends BaseController
             $this->regenerateSession();
             $this->session->set('user_id', $id);
             $this->flash('success', 'Votre compte a été créé.');
-            $this->app->redirect('/');
+            $this->redirectAfterLogin();
         } catch (InvalidArgumentException $e) {
             $this->renderPage('auth/register', [
                 'title' => 'Créer un compte',
@@ -61,7 +61,7 @@ class AuthController extends BaseController
     public function loginForm(): void
     {
         if ($this->currentUser() !== null) {
-            $this->app->redirect('/');
+            $this->redirectAfterLogin();
             return;
         }
         $this->renderPage('auth/login', ['title' => 'Connexion']);
@@ -86,7 +86,7 @@ class AuthController extends BaseController
         $this->regenerateSession();
         $this->session->set('user_id', (int) $user['id']);
         $this->flash('success', 'Connexion réussie. Bienvenue ' . (string) $user['full_name'] . ' !');
-        $this->app->redirect('/');
+        $this->redirectAfterLogin();
     }
 
     public function logout(): void
@@ -97,7 +97,7 @@ class AuthController extends BaseController
         $this->session->delete('user_id');
         $this->regenerateSession();
         $this->flash('success', 'Vous êtes déconnecté.');
-        $this->app->redirect('/connexion');
+        $this->app->redirect('/');
     }
 
     public function forgotForm(): void
