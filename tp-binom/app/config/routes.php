@@ -11,6 +11,7 @@
 use App\Controller\AccountController;
 use App\Controller\AuthController;
 use App\Controller\DashboardController;
+use App\Controller\DestinationController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
@@ -23,6 +24,7 @@ $router->group('', function (Router $router) use ($config) {
     $router->get('/', [DashboardController::class, 'index']);
     $router->get('/compte', [DashboardController::class, 'account']);
     $router->get('/reservation', [DashboardController::class, 'reservation']);
+    $router->get('/destinations', [DestinationController::class, 'index']);
     $router->get('/inscription', [AuthController::class, 'registerForm']);
     $router->post('/inscription', [AuthController::class, 'register']);
     $router->get('/connexion', [AuthController::class, 'loginForm']);

@@ -1,0 +1,24 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Destinations{% endblock %}
+{% block body %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Nos destinations</p>
+        <h1>Villes disponibles</h1>
+        <p class="subtitle">Consultez les villes enregistrées pour les trajets proposés.</p>
+    </div>
+</div>
+<section class="panel">
+    <h2>Liste des villes</h2>
+    {% if cities is empty %}
+        <div class="empty-state">Aucune ville n’est enregistrée pour le moment.</div>
+    {% else %}
+        <ul class="city-list">
+            {% for city in cities %}
+                <li>{{ city }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>
+{% endblock %}
