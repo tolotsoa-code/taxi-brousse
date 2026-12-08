@@ -122,6 +122,47 @@ tr:last-child td { border-bottom: 0; }
 .section-spacer { margin-top: 1rem; }
 .footer { padding: 1rem; text-align: center; color: var(--muted); font-size: .78rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.public-nav { justify-content: center; }
+.home-shell { width: min(1120px, 100%); margin: 0 auto; }
+.home-hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    min-height: 390px;
+    overflow: hidden;
+    padding: clamp(1.5rem, 5vw, 3.5rem);
+    border-radius: 22px;
+    background: linear-gradient(120deg, #eaf5ee, #dcefe5);
+}
+.hero-copy { position: relative; z-index: 1; }
+.hero-copy h1 { max-width: 560px; font-size: clamp(2.2rem, 5vw, 3.8rem); }
+.hero-copy .subtitle { max-width: 490px; font-size: 1.05rem; }
+.hero-illustration { position: relative; height: 290px; overflow: hidden; border-radius: 50% 50% 18px 18px; background: #d3e9de; }
+.sun { position: absolute; top: 28px; right: 56px; width: 76px; height: 76px; border-radius: 50%; background: #f3cb78; }
+.hill { position: absolute; bottom: 0; width: 120%; height: 150px; border-radius: 50% 50% 0 0; }
+.hill-back { left: -20%; background: #98c1a8; transform: rotate(-8deg); }
+.hill-front { right: -30%; bottom: -34px; background: #5b9878; transform: rotate(9deg); }
+.road { position: absolute; right: -5%; bottom: -92px; width: 105%; height: 142px; border: 12px solid #e8dfc9; border-radius: 50%; transform: rotate(-16deg); }
+.bus { position: absolute; right: 25%; bottom: 71px; display: grid; place-content: center; width: 145px; height: 76px; border: 4px solid #fff; border-radius: 22px 18px 12px 12px; background: #e6a94f; color: #473b2b; text-align: center; font-size: .67rem; line-height: 1.1; box-shadow: 0 10px 18px #33564244; transform: rotate(-8deg); }
+.bus::before, .bus::after { position: absolute; bottom: -12px; width: 20px; height: 20px; border: 4px solid #fff; border-radius: 50%; background: #304c40; content: ""; }
+.bus::before { left: 18px; }
+.bus::after { right: 18px; }
+.home-section { padding: 3.2rem 0 1rem; scroll-margin-top: 1rem; }
+.section-heading { margin-bottom: 1.25rem; }
+.section-heading h2, .help-section h2 { margin-bottom: .35rem; font-size: 1.8rem; }
+.info-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.info-card { padding: 1.25rem; border: 1px solid var(--line); border-radius: 15px; background: var(--paper); }
+.info-icon { display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 1rem; border-radius: 12px; background: #e6f2eb; color: var(--green); font-size: 1.35rem; font-weight: 800; }
+.info-card h3 { margin: 0 0 .45rem; font-size: 1rem; }
+.info-card p { margin: 0; color: var(--muted); font-size: .9rem; }
+.offers-section { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: 1.8rem; border-radius: 16px; background: #edf4ef; }
+.offers-section .section-heading { margin: 0; }
+.text-link { padding-bottom: .25rem; font-weight: 750; text-decoration: none; }
+.help-section { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 2rem; }
+.help-section h2 { margin-top: .2rem; }
+.help-section .subtitle { max-width: 640px; }
+.reservation-card { max-width: 720px; margin: 4rem auto; padding: clamp(1.5rem, 4vw, 2.5rem); border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: var(--shadow); }
+.reservation-card h1 { margin-bottom: .7rem; }
 @media (max-width: 1000px) {
     .topbar { flex-wrap: wrap; }
     .main-nav { order: 3; flex-basis: 100%; }
@@ -136,4 +177,12 @@ tr:last-child td { border-bottom: 0; }
     .main-nav a { padding: .45rem .5rem; font-size: .82rem; }
     .user-menu { width: 100%; justify-content: space-between; }
     .table-wrap { border-radius: 8px; }
+    .home-hero { grid-template-columns: 1fr; gap: 1.5rem; padding: 1.5rem; }
+    .hero-illustration { height: 210px; }
+    .sun { width: 58px; height: 58px; }
+    .hill { height: 115px; }
+    .bus { right: 22%; bottom: 55px; transform: scale(.85) rotate(-8deg); }
+    .info-card-grid { grid-template-columns: 1fr; }
+    .home-section { padding-top: 2rem; }
+    .offers-section, .help-section { align-items: flex-start; flex-direction: column; }
 }
