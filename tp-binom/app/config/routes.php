@@ -10,8 +10,10 @@
 
 use App\Controller\AccountController;
 use App\Controller\AuthController;
+use App\Controller\AdminReservationController;
 use App\Controller\DashboardController;
 use App\Controller\DestinationController;
+use App\Controller\ReservationController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
@@ -24,6 +26,7 @@ $router->group('', function (Router $router) use ($config) {
     $router->get('/', [DashboardController::class, 'index']);
     $router->get('/compte', [DashboardController::class, 'account']);
     $router->get('/reservation', [DestinationController::class, 'reservation']);
+    $router->post('/reservation/creer', [ReservationController::class, 'create']);
     $router->get('/destinations', [DestinationController::class, 'index']);
     $router->get('/inscription', [AuthController::class, 'registerForm']);
     $router->post('/inscription', [AuthController::class, 'register']);
@@ -40,4 +43,6 @@ $router->group('', function (Router $router) use ($config) {
 
     $router->get('/admin/comptes', [AccountController::class, 'index']);
     $router->post('/admin/comptes/@id:[0-9]+', [AccountController::class, 'updateRole']);
+    $router->get('/admin/reservations', [AdminReservationController::class, 'index']);
+    $router->post('/admin/reservations/@id:[0-9]+/supprimer', [AdminReservationController::class, 'delete']);
 }, [SecurityHeadersMiddleware::class]);

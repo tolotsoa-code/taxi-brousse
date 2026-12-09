@@ -57,7 +57,7 @@ abstract class BaseController
     {
         $destination = (string) $this->session->get('intended_url', '');
         $this->session->delete('intended_url');
-        $allowedDestinations = ['/reservation', '/profil', '/admin/comptes'];
+        $allowedDestinations = ['/reservation', '/profil', '/admin/comptes', '/admin/reservations'];
 
         $this->app->redirect(in_array($destination, $allowedDestinations, true) ? $destination : '/compte');
     }

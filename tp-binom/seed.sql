@@ -61,4 +61,5 @@ INSERT INTO _migrations (name, applied_at) VALUES
     ('20261208140000_create_cities.sql', CURRENT_TIMESTAMP),
     ('20261209100000_create_city_routes.sql', CURRENT_TIMESTAMP),
     ('20261209110000_add_city_route_details.sql', CURRENT_TIMESTAMP),
-    ('20261209120000_complete_antananarivo_route_catalog.sql', CURRENT_TIMESTAMP);
+    ('20261209120000_complete_antananarivo_route_catalog.sql', CURRENT_TIMESTAMP),
+    ('20261209130000_create_reservations.sql', CURRENT_TIMESTAMP);

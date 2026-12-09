@@ -1,0 +1,35 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Réservations{% endblock %}
+{% block body %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Administration</p>
+        <h1>Réservations des clients</h1>
+        <p class="subtitle">Consultez les réservations enregistrées et supprimez celles qui ne sont plus nécessaires.</p>
+    </div>
+</div>
+<section class="panel">
+    {% if reservations is empty %}
+        <div class="empty-state">Aucune réservation pour le moment.</div>
+    {% else %}
+        <div class="table-wrap"><table>
+            <thead><tr><th>Client</th><th>E-mail</th><th>Trajet</th><th>Date de réservation</th><th>Action</th></tr></thead>
+            <tbody>{% for reservation in reservations %}
+                <tr>
+                    <td>{{ reservation.full_name }}</td>
+                    <td>{{ reservation.email }}</td>
+                    <td>{{ reservation.departure }} → {{ reservation.destination }}</td>
+                    <td>{{ reservation.created_at|date('d/m/Y H:i') }}</td>
+                    <td>
+                        <form method="post" action="{{ base_url }}admin/reservations/{{ reservation.id }}/supprimer" data-confirm="true" data-confirm-message="Supprimer cette réservation ?">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button class="button button-secondary button-small" type="submit">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}</tbody>
+        </table></div>
+    {% endif %}
+</section>
+{% endblock %}

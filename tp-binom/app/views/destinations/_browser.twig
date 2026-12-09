@@ -71,6 +71,14 @@
                                 Prochain départ : à confirmer
                             {% endif %}
                         </p>
+                        {% if reservation_page %}
+                            <form method="post" action="{{ base_url }}reservation/creer">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <input type="hidden" name="departure" value="{{ selected_departure }}">
+                                <input type="hidden" name="destination" value="{{ route.destination }}">
+                                <button type="submit">Réserver ce trajet</button>
+                            </form>
+                        {% endif %}
                     </article>
                 {% else %}
                     <p class="route-empty">Aucune destination n’est disponible depuis {{ selected_departure }}.</p>

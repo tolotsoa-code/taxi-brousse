@@ -2,7 +2,7 @@
 
 Application PHP en français centrée sur l’authentification, les comptes et les rôles.
 
-La page d’accueil est publique. La page Destinations et l’espace Réservation affichent les trajets disponibles depuis une ville de départ choisie, avec recherche et tri. Les villes et liaisons sont lues depuis les tables SQLite `cities` et `city_routes`; tarifs, distances et durées sont enregistrés avec les liaisons. L’accès à Réservation demande une connexion. La sélection de date et de nombre de places n’est pas encore implémentée.
+La page d’accueil est publique. La page Destinations et l’espace Réservation affichent les trajets disponibles depuis une ville de départ choisie, avec recherche et tri. Les clients connectés peuvent enregistrer une réservation de trajet. Les administrateurs peuvent voir les réservations et les supprimer. La sélection de date et de nombre de places n’est pas encore implémentée.
 
 ## Installation
 
@@ -35,6 +35,7 @@ Extensions PHP requises : `json`, `pdo`, `pdo_sqlite`, `mbstring`, `dom`, `xml` 
 - Pages privées protégées par session, jeton CSRF et vérification côté serveur.
 - Accueil public avec navigation vers les destinations, les offres, l’aide et la réservation.
 - Destinations filtrées par ville de départ, recherche, tri par horaire disponible, tarif et nom, à partir des tables `cities` et `city_routes`; les données initiales présentent sept trajets au départ d’Antananarivo.
+- Réservation simple d’un trajet par les clients connectés; administration de la liste et suppression à `/admin/reservations`.
 - Gestion des comptes réservée au rôle `administrateur` : consulter les comptes, modifier leur rôle ou les désactiver.
 - Rôles disponibles : `utilisateur`, `gestionnaire`, `administrateur`. L’administrateur ne peut pas se retirer lui-même ses droits ni désactiver le dernier administrateur actif.
 
@@ -46,11 +47,13 @@ php runway user-role adresse@example.test administrateur
 
 Le même outil accepte aussi les rôles `utilisateur` et `gestionnaire`. Les mots de passe ne sont jamais fournis ou conservés en clair.
 
+Pour créer un administrateur, inscrire d’abord son compte, puis exécuter cette commande avec son adresse e-mail. Après connexion, le lien « Réservations » de la navigation ouvre la liste des réservations des clients.
+
 ## Sécurité et configuration
 
 Les paramètres de développement sont dans `app/config/config.php`; les paramètres propres à l’environnement sont dans `.env`. En production, utiliser HTTPS, désactiver le mode debug, configurer les cookies de session selon l’hébergement et utiliser un fournisseur de courriel adapté. Ne jamais publier `.env`.
 
-Une base SQLite déjà présente n’est pas effacée par ces changements. Les anciennes tables éventuelles ne sont plus utilisées par l’application; sauvegarder la base avant toute suppression manuelle.
+Une base SQLite déjà présente n’est pas effacée. Pour ajouter la table des réservations à une base existante, exécuter `php runway migrate`. Pour repartir de zéro, utiliser la procédure `schema.sql` et `seed.sql` décrite plus haut après avoir sauvegardé les données à conserver.
 
 ## Vérification
 
