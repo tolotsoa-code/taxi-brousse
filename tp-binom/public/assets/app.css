@@ -79,6 +79,19 @@ input, select, textarea {
     color: var(--ink);
 }
 input:focus, select:focus, textarea:focus { border-color: var(--green); outline: 3px solid rgba(23, 107, 85, .15); }
+.password-field { position: relative; display: block; }
+.password-field input { padding-right: 3.25rem; }
+.password-toggle { position: absolute; top: 50%; right: .25rem; display: grid; width: 40px; height: 40px; place-items: center; padding: 0; transform: translateY(-50%); border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; }
+.password-toggle:hover { color: var(--green-dark); }
+.password-toggle:focus-visible { outline: 3px solid rgba(23, 107, 85, .25); }
+.password-toggle svg { position: absolute; top: 50%; left: 50%; width: 20px; height: 20px; transform: translate(-50%, -50%) scale(1); transition: opacity .18s ease, transform .18s ease; }
+.password-icon-show { opacity: 1; }
+.password-icon-hide { opacity: 0; transform: translate(-50%, -50%) scale(.75) rotate(-12deg); }
+.password-toggle[data-visible="true"] .password-icon-show { opacity: 0; transform: translate(-50%, -50%) scale(.75) rotate(12deg); }
+.password-toggle[data-visible="true"] .password-icon-hide { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
+@media (prefers-reduced-motion: reduce) {
+    .password-toggle svg { transition: none; }
+}
 .button {
     display: inline-flex;
     min-height: 44px;
