@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#153a37">
     <title>{% block title %}Taxi Brousse{% endblock %} · Taxi Brousse</title>
-    <link rel="stylesheet" href="{{ base_url }}assets/app.css">
+    {% block stylesheets %}<link rel="stylesheet" href="{{ base_url }}assets/app.css">{% endblock %}
     {% block head %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
     <header class="topbar">
         <a class="brand" href="{{ base_url }}">
             <span class="brand-mark" aria-hidden="true">T</span>

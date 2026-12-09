@@ -1,14 +1,7 @@
 {% extends 'layout.twig' %}
 
+{% block stylesheets %}{% endblock %}
 {% block title %}Réservation{% endblock %}
 {% block body %}
-<section class="reservation-card">
-    <p class="eyebrow">Espace réservation</p>
-    <h1>Bonjour {{ user.full_name|split(' ')|first }}</h1>
-    <p class="subtitle">Vous êtes connecté. Le formulaire de réservation sera disponible dans une prochaine étape.</p>
-    <div class="form-actions">
-        <a class="button button-primary" href="{{ base_url }}destinations">Voir les destinations</a>
-        <a class="button button-secondary" href="{{ base_url }}">Retour à l’accueil</a>
-    </div>
-</section>
+{% include 'destinations/_browser.twig' %}
 {% endblock %}

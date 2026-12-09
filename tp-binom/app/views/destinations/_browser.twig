@@ -1,0 +1,82 @@
+<div class="route-browser" data-route-browser data-route-departure="{{ selected_departure }}">
+    <header class="route-heading">
+        <h1>{{ reservation_page ? 'Réserver' : 'Destinations' }}</h1>
+        {% if reservation_page %}
+            <p>Choisissez votre ville de départ, puis la destination de votre trajet. Vous choisirez la date et le nombre de places ensuite.</p>
+        {% else %}
+            <p>Choisissez une ville de départ pour découvrir les destinations et les trajets disponibles.</p>
+        {% endif %}
+    </header>
+
+    {% if departures is empty %}
+        <section class="route-panel empty-state">Aucune ville de départ n’est disponible pour le moment.</section>
+    {% else %}
+        <section class="route-selection">
+            <label for="departure">Au départ de</label>
+            <form method="get" action="{{ base_url }}{{ reservation_page ? 'reservation' : 'destinations' }}" data-submit-on-change="true">
+                <select id="departure" name="depart" aria-label="Ville de départ">
+                    {% for departure in departures %}
+                        <option value="{{ departure }}" {{ selected_departure == departure ? 'selected' : '' }}>{{ departure }}</option>
+                    {% endfor %}
+                </select>
+                <button class="sr-only" type="submit">Afficher les destinations</button>
+            </form>
+        </section>
+
+        {% if selected_departure %}
+            <section class="route-tools" aria-label="Recherche et tri des destinations">
+                <label class="destination-search">
+                    <span aria-hidden="true">⌕</span>
+                    <input type="search" data-route-search placeholder="Rechercher une destination" aria-label="Rechercher une destination">
+                </label>
+                <div class="route-sort" role="group" aria-label="Trier les destinations">
+                    <button class="sort-button is-active" type="button" data-sort="departure" aria-pressed="true">Prochain départ</button>
+                    <button class="sort-button" type="button" data-sort="price" aria-pressed="false">Moins chers</button>
+                    <button class="sort-button" type="button" data-sort="name" aria-pressed="false">De A à Z</button>
+                </div>
+            </section>
+
+            <p class="route-count" data-route-count>{{ routes|length }} destination{{ routes|length == 1 ? '' : 's' }} depuis {{ selected_departure }}</p>
+            <section class="route-grid" data-route-grid aria-live="polite">
+                {% for route in routes %}
+                    <article
+                        class="route-card"
+                        data-route-card
+                        data-name="{{ route.destination|lower }}"
+                        data-price="{{ route.price_ariary is null ? '999999999' : route.price_ariary }}"
+                        data-next-departure="{{ route.next_departure|default('9999-12-31 23:59:59') }}"
+                    >
+                        <div class="route-card-heading">
+                            <h2>{{ route.destination }}</h2>
+                            <span aria-hidden="true">›</span>
+                        </div>
+                        <p class="route-details">
+                            {% if route.price_ariary is not null %}
+                                <strong>{{ route.price_ariary|number_format(0, ',', ' ') }} Ar</strong>
+                            {% else %}
+                                <strong>Tarif à confirmer</strong>
+                            {% endif %}
+                            {% if route.distance_km is not null %}
+                                <span>, environ {{ route.distance_km }} km</span>
+                            {% endif %}
+                            {% if route.duration_label %}
+                                <span>{% if route.distance_km is not null %} · {% else %}, environ {% endif %}{{ route.duration_label }}</span>
+                            {% endif %}
+                        </p>
+                        <span class="route-badge">{{ route.service_type }}</span>
+                        <p class="route-schedule">
+                            {% if route.next_departure %}
+                                Prochain départ : {{ route.next_departure|date('d/m/Y, H:i') }}
+                            {% else %}
+                                Prochain départ : à confirmer
+                            {% endif %}
+                        </p>
+                    </article>
+                {% else %}
+                    <p class="route-empty">Aucune destination n’est disponible depuis {{ selected_departure }}.</p>
+                {% endfor %}
+            </section>
+            <p class="route-empty search-empty" data-search-empty hidden>Aucune destination ne correspond à votre recherche.</p>
+        {% endif %}
+    {% endif %}
+</div>

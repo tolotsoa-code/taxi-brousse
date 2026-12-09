@@ -2,7 +2,7 @@
 
 Application PHP en français centrée sur l’authentification, les comptes et les rôles.
 
-La page d’accueil est publique. La page Destinations affiche les villes enregistrées dans la table SQLite `cities`. L’accès à Réservation demande une connexion; après connexion, l’utilisateur revient vers cette page. Le formulaire de réservation n’est pas encore implémenté.
+La page d’accueil est publique. La page Destinations et l’espace Réservation affichent les trajets disponibles depuis une ville de départ choisie, avec recherche et tri. Les villes et liaisons sont lues depuis les tables SQLite `cities` et `city_routes`; tarifs, distances et durées sont enregistrés avec les liaisons. L’accès à Réservation demande une connexion. La sélection de date et de nombre de places n’est pas encore implémentée.
 
 ## Installation
 
@@ -16,7 +16,14 @@ php runway migrate
 composer start
 ```
 
-Ouvrir <http://localhost:8000>. Le projet utilise SQLite par défaut. Pour MySQL, configurer `DB_DRIVER=mysql`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME` et `DB_PASSWORD` dans `.env`, puis lancer les migrations.
+Ouvrir <http://localhost:8000>. Le projet utilise SQLite par défaut. Pour recréer sa base SQLite avec le schéma et les données initiales, sauvegarder d’abord les données à conserver, puis exécuter depuis le dossier du projet :
+
+```bash
+rm -f database.sqlite
+php -r '$db = new PDO("sqlite:database.sqlite"); $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION); $db->exec(file_get_contents("schema.sql")); $db->exec(file_get_contents("seed.sql"));'
+```
+
+Cette recréation efface les données de l’ancienne base SQLite. `schema.sql` et `seed.sql` définissent l’état complet utilisé pour une nouvelle base; `php runway migrate` reste disponible pour les migrations incrémentales et pour MySQL. Pour MySQL, configurer `DB_DRIVER=mysql`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME` et `DB_PASSWORD` dans `.env`, puis lancer les migrations.
 
 Extensions PHP requises : `json`, `pdo`, `pdo_sqlite`, `mbstring`, `dom`, `xml` et `xmlwriter`. `pdo_mysql` est nécessaire avec MySQL. `dom`, `xml` et `xmlwriter` servent aussi aux outils de test.
 
@@ -27,7 +34,7 @@ Extensions PHP requises : `json`, `pdo`, `pdo_sqlite`, `mbstring`, `dom`, `xml` 
 - Profil personnel et changement de mot de passe avec vérification du mot de passe actuel.
 - Pages privées protégées par session, jeton CSRF et vérification côté serveur.
 - Accueil public avec navigation vers les destinations, les offres, l’aide et la réservation.
-- Liste publique des villes lue depuis la table `cities` (alimentée par la migration des villes).
+- Destinations filtrées par ville de départ, recherche, tri par horaire disponible, tarif et nom, à partir des tables `cities` et `city_routes`; les données initiales présentent sept trajets au départ d’Antananarivo.
 - Gestion des comptes réservée au rôle `administrateur` : consulter les comptes, modifier leur rôle ou les désactiver.
 - Rôles disponibles : `utilisateur`, `gestionnaire`, `administrateur`. L’administrateur ne peut pas se retirer lui-même ses droits ni désactiver le dernier administrateur actif.
 

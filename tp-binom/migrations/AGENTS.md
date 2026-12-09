@@ -30,6 +30,11 @@ Driver comes from `database.driver` in config (overridable by `DB_DRIVER` in `.e
 php runway migrate
 ```
 
+For a fresh SQLite database, `schema.sql` is the consolidated current schema and
+`seed.sql` contains the initial data plus the matching `_migrations` ledger. Keep
+both files in sync whenever SQLite migrations change. MySQL continues to use
+the timestamped migration files.
+
 ## Do not
 
 - Run arbitrary user input as SQL through the migrator.

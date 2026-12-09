@@ -26,9 +26,35 @@ class DestinationController extends BaseController
 
     public function index(): void
     {
-        $this->renderPage('destinations/index', [
-            'title' => 'Destinations',
-            'cities' => $this->destinations->cities(),
+        $this->renderBrowser('Destinations', false);
+    }
+
+    public function reservation(): void
+    {
+        if ($this->requireUser([], '/reservation') === null) {
+            return;
+        }
+        $this->renderBrowser('Réservation', true);
+    }
+
+    private function renderBrowser(string $title, bool $reservation): void
+    {
+        $departures = $this->destinations->departures();
+        $requestedDeparture = $this->app->request()->query['depart'] ?? null;
+        $selectedDeparture = is_string($requestedDeparture)
+            && in_array($requestedDeparture, $departures, true)
+                ? $requestedDeparture
+                : ($departures[0] ?? '');
+        $routes = $selectedDeparture === ''
+            ? []
+            : $this->destinations->routesFor($selectedDeparture);
+
+        $this->renderPage($reservation ? 'reservation/index' : 'destinations/index', [
+            'title' => $title,
+            'reservation_page' => $reservation,
+            'departures' => $departures,
+            'selected_departure' => $selectedDeparture,
+            'routes' => $routes,
         ]);
     }
 }

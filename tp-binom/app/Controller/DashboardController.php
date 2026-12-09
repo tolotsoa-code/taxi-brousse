@@ -23,15 +23,4 @@ class DashboardController extends BaseController
         ]);
     }
 
-    public function reservation(): void
-    {
-        $user = $this->requireUser([], '/reservation');
-        if ($user === null) {
-            return;
-        }
-        $this->renderPage('reservation/index', [
-            'title' => 'Réservation',
-            'user' => $user,
-        ]);
-    }
 }

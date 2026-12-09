@@ -23,7 +23,7 @@ $router->group('', function (Router $router) use ($config) {
 
     $router->get('/', [DashboardController::class, 'index']);
     $router->get('/compte', [DashboardController::class, 'account']);
-    $router->get('/reservation', [DashboardController::class, 'reservation']);
+    $router->get('/reservation', [DestinationController::class, 'reservation']);
     $router->get('/destinations', [DestinationController::class, 'index']);
     $router->get('/inscription', [AuthController::class, 'registerForm']);
     $router->post('/inscription', [AuthController::class, 'register']);
