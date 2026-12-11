@@ -48,6 +48,9 @@ button, a, input, select, textarea { outline-offset: 3px; }
     text-decoration: none;
 }
 .main-nav a:hover, .main-nav a:focus-visible { background: #edf5f1; color: var(--green-dark); }
+.guest-nav a.button-primary,
+.guest-nav a.button-primary:hover,
+.guest-nav a.button-primary:focus-visible { color: #fff; }
 .user-menu, .user-chip, .guest-nav { display: flex; align-items: center; gap: .65rem; }
 .user-menu { flex: 0 0 auto; }
 .user-chip { min-height: 44px; text-decoration: none; color: var(--ink); font-size: .82rem; }
@@ -112,6 +115,10 @@ input:focus, select:focus, textarea:focus { border-color: var(--green); outline:
 .button-quiet { background: transparent; color: var(--muted); }
 .button-small { min-height: 44px; padding: .38rem .65rem; font-size: .82rem; }
 .button:disabled { cursor: wait; opacity: .7; }
+.auth-card .button-primary,
+.auth-card .button-primary:hover,
+.auth-card .button-primary:disabled { color: #fff; }
+.auth-card .button-primary:disabled { background: var(--green-dark); opacity: 1; }
 .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: white; }
 .pagination { display: flex; align-items: center; justify-content: flex-end; gap: .8rem; margin-top: 1rem; color: var(--muted); font-size: .9rem; }
 table { width: 100%; border-collapse: collapse; min-width: 650px; }
