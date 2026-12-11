@@ -38,6 +38,17 @@ class AuthServiceTest extends TestCase
             $this->fail('Authentication schema migration could not be read.');
         }
         $this->db->exec($migration);
+        $verificationMigration = file_get_contents(
+            dirname(__DIR__, 2) . '/migrations/20261211160000_add_email_verification.sql'
+        );
+        if ($verificationMigration === false) {
+            $this->fail('Email verification migration could not be read.');
+        }
+        foreach (explode(';', $verificationMigration) as $statement) {
+            if (trim($statement) !== '') {
+                $this->db->exec($statement);
+            }
+        }
         $this->auth = new AuthService($this->db);
     }
 
@@ -58,8 +69,35 @@ class AuthServiceTest extends TestCase
         $this->assertNotNull($user);
         $this->assertSame($id, (int) $user['id']);
         $this->assertSame('utilisateur', $user['role']);
+        $this->assertNull($user['email_verified_at']);
+        $this->assertSame('user@example.test', $user['pending_email']);
         $this->assertNotSame($password, $user['password_hash']);
         $this->assertTrue(password_verify($password, (string) $user['password_hash']));
+    }
+
+    public function testEmailVerificationIsRequiredAndTokenIsSingleUse(): void
+    {
+        $id = $this->auth->register('Utilisateur Test', 'user@example.test', str_repeat('a', 15));
+        $verification = $this->auth->createEmailVerificationForEmail('USER@example.test');
+
+        $this->assertNotNull($verification);
+        $this->assertSame('user@example.test', $verification['email']);
+        $this->assertTrue($this->auth->isEmailVerificationTokenValid($verification['token']));
+        $this->assertNull($this->auth->createEmailVerificationForEmail('user@example.test'));
+        $statement = $this->db->query('SELECT token_hash FROM email_verifications WHERE user_id = ' . $id);
+        $this->assertNotFalse($statement);
+        $this->assertSame(hash('sha256', $verification['token']), $statement->fetchColumn());
+
+        $this->auth->verifyEmail($verification['token']);
+        $user = $this->auth->userById($id);
+        $this->assertNotNull($user);
+        $this->assertSame('user@example.test', $user['email']);
+        $this->assertNotNull($user['email_verified_at']);
+        $this->assertNull($user['pending_email']);
+        $this->assertFalse($this->auth->isEmailVerificationTokenValid($verification['token']));
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->auth->verifyEmail($verification['token']);
     }
 
     public function testRegistrationRejectsShortPasswordsAndDuplicateEmail(): void
@@ -82,7 +120,13 @@ class AuthServiceTest extends TestCase
         $newPassword = str_repeat('b', 15);
         $id = $this->auth->register('Utilisateur Test', 'user@example.test', $oldPassword);
 
-        $this->auth->updateProfile($id, 'Nom Modifié', 'new@example.test');
+        $verification = $this->auth->updateProfile($id, 'Nom Modifié', 'new@example.test');
+        $this->assertNotNull($verification);
+        $oldAddress = $this->auth->userByEmail('user@example.test');
+        $this->assertNotNull($oldAddress);
+        $this->assertSame('new@example.test', $oldAddress['pending_email']);
+        $this->assertNull($this->auth->userByEmail('new@example.test'));
+        $this->auth->verifyEmail($verification['token']);
         $this->auth->changePassword($id, $oldPassword, $newPassword);
 
         $user = $this->auth->userByEmail('new@example.test');
@@ -169,7 +213,12 @@ class AuthServiceTest extends TestCase
         $this->assertTrue(password_verify($password, $this->fetchPasswordHash($clientId)));
 
         $this->auth->createClient('Autre Client', 'other@example.test', $password);
-        $this->auth->updateClient($clientId, 'Nom Client Modifié', 'updated@example.test');
+        $verification = $this->auth->updateClient($clientId, 'Nom Client Modifié', 'updated@example.test');
+        $this->assertNotNull($verification);
+        $clientBeforeVerification = $this->auth->clientById($clientId);
+        $this->assertNotNull($clientBeforeVerification);
+        $this->assertSame('client@example.test', $clientBeforeVerification['email']);
+        $this->auth->verifyEmail($verification['token']);
         $updated = $this->auth->clientById($clientId);
         $this->assertNotNull($updated);
         $this->assertSame('Nom Client Modifié', $updated['full_name']);

@@ -13,6 +13,8 @@
     <dl class="detail-grid">
         <div class="detail-item"><dt>Nom complet</dt><dd>{{ client.full_name }}</dd></div>
         <div class="detail-item"><dt>Adresse e-mail</dt><dd>{{ client.email }}</dd></div>
+        <div class="detail-item"><dt>Vérification de l’adresse</dt><dd>{{ client.email_verified_at ? 'Vérifiée' : 'À vérifier' }}</dd></div>
+        {% if client.pending_email %}<div class="detail-item"><dt>Nouvelle adresse en attente</dt><dd>{{ client.pending_email }}</dd></div>{% endif %}
         <div class="detail-item"><dt>État</dt><dd>{{ client.is_active ? 'Actif' : 'Désactivé' }}</dd></div>
         <div class="detail-item"><dt>Inscription</dt><dd>{{ client.created_at|date('d/m/Y H:i') }}</dd></div>
     </dl>

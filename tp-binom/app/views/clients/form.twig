@@ -17,7 +17,7 @@
             <input name="full_name" autocomplete="name" required minlength="2" maxlength="160" value="{{ values.full_name|default(client ? client.full_name : '') }}">
         </label>
         <label class="full-width">Adresse e-mail
-            <input type="email" name="email" autocomplete="email" required maxlength="190" value="{{ values.email|default(client ? client.email : '') }}">
+            <input type="email" name="email" autocomplete="email" required maxlength="190" value="{{ values.email|default(client ? (client.pending_email|default(client.email)) : '') }}">
         </label>
         {% if not is_edit %}
             <label class="full-width">Mot de passe (15 caractères minimum)

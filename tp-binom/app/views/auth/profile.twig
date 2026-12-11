@@ -9,13 +9,14 @@
     <section class="panel">
         <h2>Informations personnelles</h2>
         {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+        {% if profile.pending_email %}<p class="notice notice-info" role="status">Adresse actuelle : {{ profile.email }}. {{ profile.pending_email }} ne la remplacera qu’après confirmation. <a href="{{ base_url }}renvoyer-verification">Renvoyer le lien</a></p>{% endif %}
         <form class="form-grid" method="post" action="{{ base_url }}profil" data-disable-submit="true">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <label class="full-width">Nom complet
                 <input name="full_name" autocomplete="name" required maxlength="160" value="{{ profile.full_name }}">
             </label>
             <label class="full-width">Adresse e-mail
-                <input type="email" name="email" autocomplete="email" required value="{{ profile.email }}">
+                <input type="email" name="email" autocomplete="email" required value="{{ profile.pending_email|default(profile.email) }}">
             </label>
             <div class="full-width"><button class="button button-primary" type="submit">Enregistrer le profil</button></div>
         </form>

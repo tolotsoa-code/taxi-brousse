@@ -4,10 +4,27 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Utils\AuthService;
+use App\Utils\EmailVerificationMailer;
+use flight\Engine;
+use flight\Session;
 use InvalidArgumentException;
 
 class ClientController extends BaseController
 {
+    /** @var EmailVerificationMailer */
+    private $verificationMailer;
+
+    public function __construct(
+        Engine $app,
+        Session $session,
+        AuthService $auth,
+        EmailVerificationMailer $verificationMailer
+    ) {
+        parent::__construct($app, $session, $auth);
+        $this->verificationMailer = $verificationMailer;
+    }
+
     public function index(): void
     {
         if ($this->requireUser(['administrateur']) === null) {
@@ -69,7 +86,11 @@ class ClientController extends BaseController
                 throw new InvalidArgumentException('Les deux mots de passe ne correspondent pas.');
             }
             $id = $this->auth->createClient($name, $email, $password);
-            $this->flash('success', 'Le client a été créé.');
+            $verification = $this->auth->createEmailVerification($id);
+            if ($verification !== null) {
+                $this->verificationMailer->send($verification['email'], $verification['token']);
+            }
+            $this->flash('info', 'Le client a été créé. Son adresse e-mail doit être confirmée avant la connexion.');
             $this->app->redirect('/admin/clients/' . $id);
         } catch (InvalidArgumentException $e) {
             $this->renderPage('clients/form', [
@@ -112,8 +133,18 @@ class ClientController extends BaseController
         $name = $this->stringValue($data, 'full_name');
         $email = $this->stringValue($data, 'email');
         try {
-            $this->auth->updateClient((int) $id, $name, $email);
-            $this->flash('success', 'Les informations du client ont été mises à jour.');
+            $verification = $this->auth->updateClient((int) $id, $name, $email);
+            if ($verification !== null) {
+                $this->verificationMailer->send($verification['email'], $verification['token']);
+            }
+            $addressPending = $verification !== null || ($client['pending_email'] ?? null) !== null
+                || strtolower(trim($email)) !== strtolower((string) $client['email']);
+            $this->flash(
+                $addressPending ? 'info' : 'success',
+                $addressPending
+                    ? 'La nouvelle adresse restera en attente de confirmation; l’adresse actuelle est conservée.'
+                    : 'Les informations du client ont été mises à jour.'
+            );
             $this->app->redirect('/admin/clients/' . (int) $id);
         } catch (InvalidArgumentException $e) {
             $this->renderPage('clients/form', [

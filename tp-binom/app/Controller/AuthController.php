@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Utils\AuthService;
 use App\Utils\Config;
+use App\Utils\EmailVerificationMailer;
 use flight\Engine;
 use flight\Session;
 use InvalidArgumentException;
@@ -14,14 +15,23 @@ class AuthController extends BaseController
 {
     /** @var Config */
     private $config;
+    /** @var EmailVerificationMailer */
+    private $verificationMailer;
 
     /**
      * @param Engine $app
      */
-    public function __construct(Engine $app, Session $session, AuthService $auth, Config $config)
+    public function __construct(
+        Engine $app,
+        Session $session,
+        AuthService $auth,
+        Config $config,
+        EmailVerificationMailer $verificationMailer
+    )
     {
         parent::__construct($app, $session, $auth);
         $this->config = $config;
+        $this->verificationMailer = $verificationMailer;
     }
 
     public function registerForm(): void
@@ -45,10 +55,12 @@ class AuthController extends BaseController
                 (string) ($data['email'] ?? ''),
                 (string) ($data['password'] ?? '')
             );
-            $this->regenerateSession();
-            $this->session->set('user_id', $id);
-            $this->flash('success', 'Votre compte a été créé.');
-            $this->redirectAfterLogin();
+            $verification = $this->auth->createEmailVerification($id);
+            if ($verification !== null) {
+                $this->verificationMailer->send($verification['email'], $verification['token']);
+            }
+            $this->flash('info', 'Compte créé. Vérifiez votre adresse e-mail avant de vous connecter.');
+            $this->app->redirect('/connexion');
         } catch (InvalidArgumentException $e) {
             $this->renderPage('auth/register', [
                 'title' => 'Créer un compte',
@@ -83,6 +95,14 @@ class AuthController extends BaseController
             ]);
             return;
         }
+        if (($user['email_verified_at'] ?? null) === null) {
+            $this->renderPage('auth/login', [
+                'title' => 'Connexion',
+                'error' => 'Vérifiez votre adresse e-mail avant de vous connecter.',
+                'values' => ['email' => (string) ($data['email'] ?? '')],
+            ]);
+            return;
+        }
         $this->regenerateSession();
         $this->session->set('user_id', (int) $user['id']);
         $this->flash('success', 'Connexion réussie. Bienvenue ' . (string) $user['full_name'] . ' !');
@@ -98,6 +118,58 @@ class AuthController extends BaseController
         $this->regenerateSession();
         $this->flash('success', 'Vous êtes déconnecté.');
         $this->app->redirect('/');
+    }
+
+    public function resendVerificationForm(): void
+    {
+        $this->renderPage('auth/resend_verification', [
+            'title' => 'Renvoyer le lien de vérification',
+        ]);
+    }
+
+    public function resendVerification(): void
+    {
+        if (!$this->verifyCsrf()) {
+            return;
+        }
+        $data = $this->input();
+        $verification = $this->auth->createEmailVerificationForEmail((string) ($data['email'] ?? ''));
+        if ($verification !== null) {
+            $this->verificationMailer->send($verification['email'], $verification['token']);
+        }
+        $this->renderPage('auth/resend_verification', [
+            'title' => 'Renvoyer le lien de vérification',
+            'notice' => 'Si un compte actif doit vérifier cette adresse, un lien sera envoyé.',
+            'values' => ['email' => (string) ($data['email'] ?? '')],
+        ]);
+    }
+
+    public function verifyEmailForm(string $token): void
+    {
+        $this->renderPage('auth/verify_email', [
+            'title' => 'Vérifier votre adresse e-mail',
+            'token' => $token,
+            'token_valid' => $this->auth->isEmailVerificationTokenValid($token),
+        ]);
+    }
+
+    public function verifyEmail(string $token): void
+    {
+        if (!$this->verifyCsrf()) {
+            return;
+        }
+        try {
+            $this->auth->verifyEmail($token);
+            $this->flash('success', 'Votre adresse e-mail est confirmée. Vous pouvez vous connecter.');
+            $this->app->redirect('/connexion');
+        } catch (InvalidArgumentException $e) {
+            $this->renderPage('auth/verify_email', [
+                'title' => 'Vérifier votre adresse e-mail',
+                'token' => $token,
+                'token_valid' => false,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
     public function forgotForm(): void
@@ -185,12 +257,23 @@ class AuthController extends BaseController
         }
         $data = $this->input();
         try {
-            $this->auth->updateProfile(
+            $verification = $this->auth->updateProfile(
                 (int) $user['id'],
                 (string) ($data['full_name'] ?? ''),
                 (string) ($data['email'] ?? '')
             );
-            $this->flash('success', 'Profil mis à jour.');
+            if ($verification !== null) {
+                $this->verificationMailer->send($verification['email'], $verification['token']);
+            }
+            $addressPending = $verification !== null
+                || ($user['pending_email'] ?? null) !== null
+                || strtolower(trim((string) ($data['email'] ?? ''))) !== strtolower((string) $user['email']);
+            $this->flash(
+                $addressPending ? 'info' : 'success',
+                $addressPending
+                    ? 'La nouvelle adresse ne remplacera l’ancienne qu’après confirmation du lien envoyé.'
+                    : 'Profil mis à jour.'
+            );
             $this->app->redirect('/profil');
         } catch (InvalidArgumentException $e) {
             $this->renderPage('auth/profile', [

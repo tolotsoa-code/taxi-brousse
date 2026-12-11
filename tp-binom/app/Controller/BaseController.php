@@ -46,6 +46,12 @@ abstract class BaseController
             $this->app->redirect('/connexion');
             return null;
         }
+        if (($user['email_verified_at'] ?? null) === null) {
+            $this->session->delete('user_id');
+            $this->flash('error', 'Veuillez vérifier votre adresse e-mail avant de continuer.');
+            $this->app->redirect('/connexion');
+            return null;
+        }
         if ($roles !== [] && !in_array((string) $user['role'], $roles, true)) {
             $this->app->halt(403, 'Vous n’avez pas les droits nécessaires pour effectuer cette action.');
             return null;
@@ -108,7 +114,11 @@ abstract class BaseController
             return null;
         }
         $user = $this->auth->userById($id);
-        return $user !== null && (int) $user['is_active'] === 1 ? $user : null;
+        if ($user !== null && ((int) $user['is_active'] !== 1 || ($user['email_verified_at'] ?? null) === null)) {
+            $this->session->delete('user_id');
+            return null;
+        }
+        return $user;
     }
 
     protected function flash(string $type, string $message): void

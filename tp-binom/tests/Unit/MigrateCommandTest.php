@@ -155,6 +155,39 @@ class MigrateCommandTest extends TestCase
         $db->exec("UPDATE reservations SET status = 'invalide' WHERE id = 1");
     }
 
+    public function testEmailVerificationMigrationKeepsExistingAccountsVerified(): void
+    {
+        $db = DatabaseFactory::create(new Config([
+            'database' => [
+                'driver' => 'sqlite',
+                'file_path' => ':memory:',
+            ],
+        ]));
+        $authSchema = file_get_contents(dirname(__DIR__, 2) . '/migrations/20261207184500_create_auth.sql');
+        $verificationMigration = file_get_contents(
+            dirname(__DIR__, 2) . '/migrations/20261211160000_add_email_verification.sql'
+        );
+        if ($authSchema === false || $verificationMigration === false) {
+            $this->fail('Authentication migrations could not be read.');
+        }
+        $db->exec($authSchema);
+        $db->exec(
+            "INSERT INTO users (full_name, email, password_hash) VALUES "
+            . "('Existing User', 'existing@example.test', 'hash')"
+        );
+
+        foreach ($this->splitSql($verificationMigration) as $statement) {
+            $db->exec($statement);
+        }
+
+        $this->assertSame(
+            'existing@example.test',
+            $db->fetchField('SELECT email FROM users WHERE id = 1')
+        );
+        $this->assertNotEmpty($db->fetchField('SELECT email_verified_at FROM users WHERE id = 1'));
+        $this->assertNull($db->fetchField('SELECT pending_email FROM users WHERE id = 1'));
+    }
+
 
     public function testSplitSqlPreservesUtf8Characters(): void
     {

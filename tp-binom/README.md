@@ -29,8 +29,8 @@ Extensions PHP requises : `json`, `pdo`, `pdo_sqlite`, `mbstring`, `dom`, `xml` 
 
 ## Fonctions
 
-- Inscription avec rôle initial `utilisateur`, connexion et déconnexion.
-- Réinitialisation de mot de passe par courriel; configurer `APP_URL`, `MAIL_FROM` et le service local `mail()`.
+- Inscription avec rôle initial `utilisateur` et confirmation obligatoire de l’adresse e-mail avant connexion; renvoi du lien disponible. Un changement d’adresse reste en attente de confirmation sans remplacer l’adresse actuelle.
+- Vérification d’adresse et réinitialisation de mot de passe par courriel; configurer `APP_URL`, `MAIL_FROM` et le service local `mail()`.
 - Profil personnel et changement de mot de passe avec vérification du mot de passe actuel.
 - Pages privées protégées par session, jeton CSRF et vérification côté serveur.
 - Accueil public avec navigation vers les destinations, les offres, l’aide et la réservation.

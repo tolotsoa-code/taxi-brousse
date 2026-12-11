@@ -1,0 +1,22 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Vérifier votre adresse e-mail{% endblock %}
+{% block body %}
+<div class="auth-shell">
+    <section class="auth-card">
+        <p class="eyebrow">Vérification du compte</p>
+        <h1>Confirmer l’adresse e-mail</h1>
+        {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+        {% if token_valid %}
+            <p class="subtitle">Confirmez votre adresse pour activer l’accès au compte.</p>
+            <form class="form-grid section-spacer" method="post" action="{{ base_url }}verifier-email/{{ token }}" data-disable-submit="true">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="button button-primary" type="submit">Confirmer mon adresse</button>
+            </form>
+        {% else %}
+            <p class="subtitle">Ce lien est invalide ou expiré. Vous pouvez demander un nouvel envoi.</p>
+            <p class="auth-footer"><a href="{{ base_url }}renvoyer-verification">Renvoyer le lien</a></p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

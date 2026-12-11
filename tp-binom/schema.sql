@@ -4,6 +4,8 @@ CREATE TABLE users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     full_name TEXT NOT NULL,
     email TEXT NOT NULL COLLATE NOCASE UNIQUE,
+    email_verified_at TEXT,
+    pending_email TEXT COLLATE NOCASE,
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL DEFAULT 'utilisateur'
         CHECK (role IN ('utilisateur', 'gestionnaire', 'administrateur')),
@@ -11,6 +13,9 @@ CREATE TABLE users (
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE UNIQUE INDEX uq_users_pending_email
+    ON users(pending_email);
 
 CREATE TABLE password_resets (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -24,6 +29,19 @@ CREATE TABLE password_resets (
 
 CREATE INDEX idx_password_resets_user
     ON password_resets(user_id, expires_at);
+
+CREATE TABLE email_verifications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at TEXT NOT NULL,
+    used_at TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX idx_email_verifications_user_created
+    ON email_verifications(user_id, created_at);
 
 CREATE TABLE cities (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

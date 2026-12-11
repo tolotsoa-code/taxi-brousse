@@ -27,7 +27,8 @@ final class AuthService
     public function userByEmail(string $email): ?array
     {
         return $this->one(
-            'SELECT id, full_name, email, password_hash, role, is_active FROM users WHERE email = ?',
+            'SELECT id, full_name, email, email_verified_at, pending_email, password_hash, role, is_active '
+            . 'FROM users WHERE email = ?',
             [strtolower(trim($email))]
         );
     }
@@ -38,7 +39,7 @@ final class AuthService
     public function userById(int $id): ?array
     {
         return $this->one(
-            'SELECT id, full_name, email, role, is_active FROM users WHERE id = ?',
+            'SELECT id, full_name, email, email_verified_at, pending_email, role, is_active FROM users WHERE id = ?',
             [$id]
         );
     }
@@ -55,18 +56,21 @@ final class AuthService
             throw new InvalidArgumentException('Adresse e-mail invalide.');
         }
         $this->validatePassword($password);
-        if ($this->one('SELECT id FROM users WHERE email = ?', [$email]) !== null) {
+        if ($this->one('SELECT id FROM users WHERE email = ? OR pending_email = ?', [$email, $email]) !== null) {
             throw new InvalidArgumentException('Cette adresse e-mail est déjà utilisée.');
         }
 
         $this->run(
-            'INSERT INTO users (full_name, email, password_hash, role) VALUES (?, ?, ?, ?)',
-            [$name, $email, password_hash($password, PASSWORD_DEFAULT), 'utilisateur']
+            'INSERT INTO users (full_name, email, pending_email, password_hash, role) VALUES (?, ?, ?, ?, ?)',
+            [$name, $email, $email, password_hash($password, PASSWORD_DEFAULT), 'utilisateur']
         );
         return (int) $this->db->lastInsertId();
     }
 
-    public function updateProfile(int $id, string $name, string $email): void
+    /**
+     * @return array{email:string,token:string}|null Verification mail data when an address is pending
+     */
+    public function updateProfile(int $id, string $name, string $email): ?array
     {
         $name = trim($name);
         $email = strtolower(trim($email));
@@ -76,13 +80,164 @@ final class AuthService
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             throw new InvalidArgumentException('Adresse e-mail invalide.');
         }
-        if ($this->one('SELECT id FROM users WHERE email = ? AND id != ?', [$email, $id]) !== null) {
+        $user = $this->one('SELECT email, pending_email FROM users WHERE id = ?', [$id]);
+        if ($user === null) {
+            throw new InvalidArgumentException('Compte introuvable.');
+        }
+
+        $currentEmail = (string) $user['email'];
+        $pendingEmail = $user['pending_email'] === null ? null : (string) $user['pending_email'];
+        if ($email !== $currentEmail && $email !== $pendingEmail
+            && $this->one(
+                'SELECT id FROM users WHERE id != ? AND (email = ? OR pending_email = ?)',
+                [$id, $email, $email]
+            ) !== null) {
             throw new InvalidArgumentException('Cette adresse e-mail est déjà utilisée.');
         }
-        $this->run(
-            'UPDATE users SET full_name = ?, email = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
-            [$name, $email, $id]
+
+        if ($email === $currentEmail && $pendingEmail !== null) {
+            $this->run(
+                'UPDATE users SET full_name = ?, pending_email = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+                [$name, $id]
+            );
+            $this->run(
+                'UPDATE email_verifications SET used_at = CURRENT_TIMESTAMP '
+                . 'WHERE user_id = ? AND used_at IS NULL',
+                [$id]
+            );
+            return null;
+        }
+
+        if ($email !== $currentEmail && $email !== $pendingEmail) {
+            $this->run(
+                'UPDATE users SET full_name = ?, pending_email = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+                [$name, $email, $id]
+            );
+            $this->run(
+                'UPDATE email_verifications SET used_at = CURRENT_TIMESTAMP '
+                . 'WHERE user_id = ? AND used_at IS NULL',
+                [$id]
+            );
+        } else {
+            $this->run(
+                'UPDATE users SET full_name = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+                [$name, $id]
+            );
+        }
+
+        return $email !== $currentEmail || $pendingEmail !== null
+            ? $this->createEmailVerification($id)
+            : null;
+    }
+
+    /**
+     * @return array{email:string,token:string}|null
+     */
+    public function createEmailVerification(int $userId): ?array
+    {
+        $user = $this->one(
+            'SELECT id, email, email_verified_at, pending_email, is_active FROM users WHERE id = ?',
+            [$userId]
         );
+        if ($user === null || (int) $user['is_active'] !== 1) {
+            return null;
+        }
+
+        $targetEmail = $user['pending_email'] !== null
+            ? (string) $user['pending_email']
+            : ((($user['email_verified_at'] ?? null) === null) ? (string) $user['email'] : '');
+        if ($targetEmail === '') {
+            return null;
+        }
+
+        $driver = $this->db->getAttribute(PDO::ATTR_DRIVER_NAME);
+        $recentSql = $driver === 'mysql'
+            ? 'SELECT id FROM email_verifications '
+                . 'WHERE user_id = ? AND created_at >= DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 1 MINUTE)'
+            : "SELECT id FROM email_verifications WHERE user_id = ? AND created_at >= datetime('now', '-1 minute')";
+        if ($this->one($recentSql, [$userId]) !== null) {
+            return null;
+        }
+
+        $token = bin2hex(random_bytes(32));
+        $expiresExpression = $driver === 'mysql'
+            ? 'DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 60 MINUTE)'
+            : "datetime('now', '+60 minutes')";
+        $this->run('DELETE FROM email_verifications WHERE user_id = ?', [$userId]);
+        $this->run(
+            'INSERT INTO email_verifications (user_id, token_hash, expires_at) '
+            . 'VALUES (?, ?, ' . $expiresExpression . ')',
+            [$userId, hash('sha256', $token)]
+        );
+
+        return ['email' => $targetEmail, 'token' => $token];
+    }
+
+    /**
+     * @return array{email:string,token:string}|null
+     */
+    public function createEmailVerificationForEmail(string $email): ?array
+    {
+        $user = $this->one(
+            'SELECT id FROM users WHERE email = ? AND is_active = 1 '
+            . 'AND (email_verified_at IS NULL OR pending_email IS NOT NULL)',
+            [strtolower(trim($email))]
+        );
+
+        return $user === null ? null : $this->createEmailVerification((int) $user['id']);
+    }
+
+    public function isEmailVerificationTokenValid(string $token): bool
+    {
+        return $this->one(
+            'SELECT email_verifications.id FROM email_verifications '
+            . 'JOIN users ON users.id = email_verifications.user_id '
+            . 'WHERE email_verifications.token_hash = ? AND email_verifications.used_at IS NULL '
+            . 'AND email_verifications.expires_at > CURRENT_TIMESTAMP '
+            . 'AND users.pending_email IS NOT NULL AND users.is_active = 1',
+            [hash('sha256', $token)]
+        ) !== null;
+    }
+
+    public function verifyEmail(string $token): void
+    {
+        $this->db->beginTransaction();
+        try {
+            $verificationSql = 'SELECT email_verifications.id, email_verifications.user_id, users.pending_email '
+                . 'FROM email_verifications JOIN users ON users.id = email_verifications.user_id '
+                . 'WHERE email_verifications.token_hash = ? AND email_verifications.used_at IS NULL '
+                . 'AND email_verifications.expires_at > CURRENT_TIMESTAMP '
+                . 'AND users.pending_email IS NOT NULL AND users.is_active = 1';
+            if ($this->db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') {
+                $verificationSql .= ' FOR UPDATE';
+            }
+            $verification = $this->one($verificationSql, [hash('sha256', $token)]);
+            if ($verification === null) {
+                throw new InvalidArgumentException('Ce lien de vérification est invalide ou expiré.');
+            }
+
+            $this->run(
+                'UPDATE users SET email = pending_email, pending_email = NULL, '
+                . 'email_verified_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+                [(int) $verification['user_id']]
+            );
+            $this->run(
+                'UPDATE email_verifications SET used_at = CURRENT_TIMESTAMP '
+                . 'WHERE user_id = ? AND used_at IS NULL',
+                [(int) $verification['user_id']]
+            );
+            $this->db->commit();
+        } catch (\PDOException $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw new InvalidArgumentException('Cette adresse e-mail ne peut plus être confirmée.', 0, $e);
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
     }
 
     public function changePassword(int $id, string $current, string $new): void
@@ -188,7 +343,7 @@ final class AuthService
         $offset = ($page - 1) * $perPage;
 
         $statement = $this->db->prepare(
-            'SELECT id, full_name, email, role, is_active, created_at '
+            'SELECT id, full_name, email, email_verified_at, pending_email, role, is_active, created_at '
             . "FROM users WHERE role = 'utilisateur' ORDER BY full_name, id LIMIT ? OFFSET ?"
         );
         if ($statement === false) {
@@ -214,7 +369,8 @@ final class AuthService
     public function clientById(int $id): ?array
     {
         return $this->one(
-            "SELECT id, full_name, email, role, is_active, created_at FROM users WHERE id = ? AND role = 'utilisateur'",
+            "SELECT id, full_name, email, email_verified_at, pending_email, role, is_active, created_at "
+            . "FROM users WHERE id = ? AND role = 'utilisateur'",
             [$id]
         );
     }
@@ -225,28 +381,15 @@ final class AuthService
         return $this->register($name, $email, $password);
     }
 
-    public function updateClient(int $id, string $name, string $email): void
+    /**
+     * @return array{email:string,token:string}|null
+     */
+    public function updateClient(int $id, string $name, string $email): ?array
     {
-        $name = trim($name);
-        $email = strtolower(trim($email));
-
-        if (mb_strlen($name) < 2 || mb_strlen($name) > 160) {
-            throw new InvalidArgumentException('Le nom doit contenir entre 2 et 160 caractères.');
-        }
-        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            throw new InvalidArgumentException('Adresse e-mail invalide.');
-        }
         if ($this->clientById($id) === null) {
             throw new InvalidArgumentException('Client introuvable.');
         }
-        if ($this->one('SELECT id FROM users WHERE email = ? AND id != ?', [$email, $id]) !== null) {
-            throw new InvalidArgumentException('Cette adresse e-mail est déjà utilisée.');
-        }
-
-        $this->run(
-            "UPDATE users SET full_name = ?, email = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND role = 'utilisateur'",
-            [$name, $email, $id]
-        );
+        return $this->updateProfile($id, $name, $email);
     }
 
     public function deleteClient(int $id): bool

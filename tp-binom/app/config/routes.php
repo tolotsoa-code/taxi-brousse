@@ -31,6 +31,10 @@ $router->group('', function (Router $router) use ($config) {
     $router->get('/destinations', [DestinationController::class, 'index']);
     $router->get('/inscription', [AuthController::class, 'registerForm']);
     $router->post('/inscription', [AuthController::class, 'register']);
+    $router->get('/renvoyer-verification', [AuthController::class, 'resendVerificationForm']);
+    $router->post('/renvoyer-verification', [AuthController::class, 'resendVerification']);
+    $router->get('/verifier-email/@token:[a-f0-9]{64}', [AuthController::class, 'verifyEmailForm']);
+    $router->post('/verifier-email/@token:[a-f0-9]{64}', [AuthController::class, 'verifyEmail']);
     $router->get('/connexion', [AuthController::class, 'loginForm']);
     $router->post('/connexion', [AuthController::class, 'login']);
     $router->post('/deconnexion', [AuthController::class, 'logout']);

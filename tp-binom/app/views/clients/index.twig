@@ -16,12 +16,13 @@
     {% else %}
         <div class="table-wrap">
             <table>
-                <thead><tr><th>Nom</th><th>E-mail</th><th>État</th><th>Inscription</th><th>Action</th></tr></thead>
+                <thead><tr><th>Nom</th><th>E-mail</th><th>Vérification</th><th>État</th><th>Inscription</th><th>Action</th></tr></thead>
                 <tbody>
                 {% for client in clients %}
                     <tr>
                         <td>{{ client.full_name }}</td>
                         <td>{{ client.email }}</td>
+                        <td>{{ client.pending_email ? 'Nouvelle adresse en attente' : (client.email_verified_at ? 'Vérifiée' : 'À vérifier') }}</td>
                         <td>{{ client.is_active ? 'Actif' : 'Désactivé' }}</td>
                         <td>{{ client.created_at|date('d/m/Y') }}</td>
                         <td><a href="{{ base_url }}admin/clients/{{ client.id }}">Voir le détail</a></td>
