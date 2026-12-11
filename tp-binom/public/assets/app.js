@@ -52,6 +52,26 @@ document.addEventListener('click', function (event) {
     updateRouteBrowser(browser);
 });
 
+document.addEventListener('click', function (event) {
+    const button = event.target instanceof Element ? event.target.closest('[data-password-toggle]') : null;
+    if (!(button instanceof HTMLButtonElement)) {
+        return;
+    }
+
+    const field = button.parentElement.querySelector('input[type="password"], input[type="text"]');
+    if (!(field instanceof HTMLInputElement)) {
+        return;
+    }
+
+    const isVisible = field.type === 'password';
+    field.type = isVisible ? 'text' : 'password';
+    const label = isVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe';
+    button.dataset.visible = String(isVisible);
+    button.setAttribute('aria-label', label);
+    button.setAttribute('aria-pressed', String(isVisible));
+    button.title = label;
+});
+
 function updateRouteBrowser(browser) {
     const search = browser.querySelector('[data-route-search]');
     const grid = browser.querySelector('[data-route-grid]');

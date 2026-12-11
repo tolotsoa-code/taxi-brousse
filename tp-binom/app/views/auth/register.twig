@@ -17,7 +17,10 @@
                 <input type="email" name="email" autocomplete="email" required value="{{ values.email|default('') }}">
             </label>
             <label>Mot de passe
-                <input type="password" name="password" autocomplete="new-password" required minlength="15">
+                <span class="password-field">
+                    <input type="password" name="password" autocomplete="new-password" required minlength="15">
+                    {% include 'auth/_password_toggle.twig' %}
+                </span>
                 <span class="muted">Au moins 15 caractères.</span>
             </label>
             <button class="button button-primary" type="submit">Créer mon compte</button>

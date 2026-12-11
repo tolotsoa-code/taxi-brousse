@@ -21,10 +21,16 @@
         </label>
         {% if not is_edit %}
             <label class="full-width">Mot de passe (15 caractères minimum)
-                <input type="password" name="password" autocomplete="new-password" required minlength="15">
+                <span class="password-field">
+                    <input type="password" name="password" autocomplete="new-password" required minlength="15">
+                    {% include 'auth/_password_toggle.twig' %}
+                </span>
             </label>
             <label class="full-width">Confirmer le mot de passe
-                <input type="password" name="password_confirmation" autocomplete="new-password" required minlength="15">
+                <span class="password-field">
+                    <input type="password" name="password_confirmation" autocomplete="new-password" required minlength="15">
+                    {% include 'auth/_password_toggle.twig' %}
+                </span>
             </label>
         {% endif %}
         <div class="full-width form-actions">

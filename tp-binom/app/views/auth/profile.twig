@@ -26,13 +26,22 @@
         <form class="form-grid" method="post" action="{{ base_url }}profil/mot-de-passe" data-disable-submit="true">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <label class="full-width">Mot de passe actuel
-                <input type="password" name="current_password" autocomplete="current-password" required>
+                <span class="password-field">
+                    <input type="password" name="current_password" autocomplete="current-password" required>
+                    {% include 'auth/_password_toggle.twig' %}
+                </span>
             </label>
             <label class="full-width">Nouveau mot de passe (15 caractères minimum)
-                <input type="password" name="new_password" autocomplete="new-password" required minlength="15">
+                <span class="password-field">
+                    <input type="password" name="new_password" autocomplete="new-password" required minlength="15">
+                    {% include 'auth/_password_toggle.twig' %}
+                </span>
             </label>
             <label class="full-width">Confirmer le nouveau mot de passe
-                <input type="password" name="new_password_confirmation" autocomplete="new-password" required minlength="15">
+                <span class="password-field">
+                    <input type="password" name="new_password_confirmation" autocomplete="new-password" required minlength="15">
+                    {% include 'auth/_password_toggle.twig' %}
+                </span>
             </label>
             <div class="full-width"><button class="button button-primary" type="submit">Changer le mot de passe</button></div>
         </form>

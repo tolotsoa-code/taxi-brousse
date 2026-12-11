@@ -10,10 +10,16 @@
         <form class="form-grid section-spacer" method="post" action="{{ base_url }}reinitialiser/{{ token }}" data-disable-submit="true">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <label>Nouveau mot de passe
-                <input type="password" name="password" autocomplete="new-password" required minlength="15">
+                <span class="password-field">
+                    <input type="password" name="password" autocomplete="new-password" required minlength="15">
+                    {% include 'auth/_password_toggle.twig' %}
+                </span>
             </label>
             <label>Confirmer le mot de passe
-                <input type="password" name="password_confirmation" autocomplete="new-password" required minlength="15">
+                <span class="password-field">
+                    <input type="password" name="password_confirmation" autocomplete="new-password" required minlength="15">
+                    {% include 'auth/_password_toggle.twig' %}
+                </span>
             </label>
             <button class="button button-primary" type="submit">Enregistrer le mot de passe</button>
         </form>
