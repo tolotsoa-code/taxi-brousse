@@ -12,6 +12,7 @@ use App\Controller\AccountController;
 use App\Controller\AuthController;
 use App\Controller\AdminReservationController;
 use App\Controller\DashboardController;
+use App\Controller\ClientController;
 use App\Controller\DestinationController;
 use App\Controller\ReservationController;
 use App\Middleware\SecurityHeadersMiddleware;
@@ -43,6 +44,13 @@ $router->group('', function (Router $router) use ($config) {
 
     $router->get('/admin/comptes', [AccountController::class, 'index']);
     $router->post('/admin/comptes/@id:[0-9]+', [AccountController::class, 'updateRole']);
+    $router->get('/admin/clients', [ClientController::class, 'index']);
+    $router->get('/admin/clients/creer', [ClientController::class, 'createForm']);
+    $router->post('/admin/clients/creer', [ClientController::class, 'create']);
+    $router->get('/admin/clients/@id:[0-9]+', [ClientController::class, 'show']);
+    $router->get('/admin/clients/@id:[0-9]+/modifier', [ClientController::class, 'editForm']);
+    $router->post('/admin/clients/@id:[0-9]+/modifier', [ClientController::class, 'update']);
+    $router->post('/admin/clients/@id:[0-9]+/supprimer', [ClientController::class, 'delete']);
     $router->get('/admin/reservations', [AdminReservationController::class, 'index']);
     $router->post('/admin/reservations/@id:[0-9]+/supprimer', [AdminReservationController::class, 'delete']);
 }, [SecurityHeadersMiddleware::class]);

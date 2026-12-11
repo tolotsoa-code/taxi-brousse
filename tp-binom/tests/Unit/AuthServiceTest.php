@@ -132,4 +132,67 @@ class AuthServiceTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->auth->updateUserRole($adminId, 'utilisateur', true, $otherAdminId);
     }
+
+    public function testClientsCanBeListedInPagesWithoutPasswordHashes(): void
+    {
+        $this->auth->register('Alice Client', 'alice@example.test', str_repeat('a', 15));
+        $this->auth->register('Bob Client', 'bob@example.test', str_repeat('b', 15));
+        $this->auth->register('Charlie Client', 'charlie@example.test', str_repeat('c', 15));
+        $managerId = $this->auth->register('Gestionnaire', 'manager@example.test', str_repeat('d', 15));
+        $this->auth->updateUserRole($managerId, 'gestionnaire', true);
+
+        $firstPage = $this->auth->clientsPaginated(1, 2);
+        $secondPage = $this->auth->clientsPaginated(2, 2);
+        $lastPage = $this->auth->clientsPaginated(99, 2);
+
+        $this->assertSame(3, $firstPage['total']);
+        $this->assertSame(2, $firstPage['total_pages']);
+        $this->assertSame(1, $firstPage['page']);
+        $this->assertSame('Alice Client', $firstPage['items'][0]['full_name']);
+        $this->assertCount(2, $firstPage['items']);
+        $this->assertSame(2, $secondPage['page']);
+        $this->assertCount(1, $secondPage['items']);
+        $this->assertSame(2, $lastPage['page']);
+        $this->assertArrayNotHasKey('password_hash', $firstPage['items'][0]);
+        $this->assertNull($this->auth->clientById($managerId));
+    }
+
+    public function testClientCanBeCreatedUpdatedAndDeletedWithValidation(): void
+    {
+        $password = str_repeat('a', 15);
+        $clientId = $this->auth->createClient('Client Test', 'client@example.test', $password);
+        $client = $this->auth->clientById($clientId);
+
+        $this->assertNotNull($client);
+        $this->assertSame('utilisateur', $client['role']);
+        $this->assertArrayNotHasKey('password_hash', $client);
+        $this->assertTrue(password_verify($password, $this->fetchPasswordHash($clientId)));
+
+        $this->auth->createClient('Autre Client', 'other@example.test', $password);
+        $this->auth->updateClient($clientId, 'Nom Client Modifié', 'updated@example.test');
+        $updated = $this->auth->clientById($clientId);
+        $this->assertNotNull($updated);
+        $this->assertSame('Nom Client Modifié', $updated['full_name']);
+        $this->assertSame('updated@example.test', $updated['email']);
+
+        try {
+            $this->auth->updateClient($clientId, 'Nom Valide', 'other@example.test');
+            $this->fail('A duplicate email address should be rejected.');
+        } catch (InvalidArgumentException $e) {
+            $this->assertStringContainsString('déjà utilisée', $e->getMessage());
+        }
+
+        $this->assertTrue($this->auth->deleteClient($clientId));
+        $this->assertNull($this->auth->clientById($clientId));
+        $this->assertFalse($this->auth->deleteClient($clientId));
+    }
+
+    private function fetchPasswordHash(int $id): string
+    {
+        $statement = $this->db->prepare('SELECT password_hash FROM users WHERE id = ?');
+        $this->assertNotFalse($statement);
+        $statement->execute([$id]);
+
+        return (string) $statement->fetchColumn();
+    }
 }

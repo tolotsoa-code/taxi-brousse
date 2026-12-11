@@ -29,6 +29,7 @@
                     <span>{{ current_user.full_name }}<small>{{ current_user.role|capitalize }}</small></span>
                 </a>
                 {% if current_user.role == 'administrateur' %}
+                    <a class="button button-secondary button-small" href="{{ base_url }}admin/clients">Clients</a>
                     <a class="button button-secondary button-small" href="{{ base_url }}admin/comptes">Comptes</a>
                     <a class="button button-secondary button-small" href="{{ base_url }}admin/reservations">Réservations</a>
                 {% endif %}

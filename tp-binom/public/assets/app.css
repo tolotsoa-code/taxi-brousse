@@ -113,6 +113,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--green); outline:
 .button-small { min-height: 44px; padding: .38rem .65rem; font-size: .82rem; }
 .button:disabled { cursor: wait; opacity: .7; }
 .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: white; }
+.pagination { display: flex; align-items: center; justify-content: flex-end; gap: .8rem; margin-top: 1rem; color: var(--muted); font-size: .9rem; }
 table { width: 100%; border-collapse: collapse; min-width: 650px; }
 th, td { padding: .8rem .85rem; border-bottom: 1px solid #e8eeeb; text-align: left; vertical-align: middle; }
 th { background: #f5f8f6; color: #53625e; font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; }

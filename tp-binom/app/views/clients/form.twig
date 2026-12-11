@@ -1,0 +1,36 @@
+{% extends 'layout.twig' %}
+
+{% set is_edit = client is not null %}
+{% block title %}{{ is_edit ? 'Modifier un client' : 'Créer un client' }}{% endblock %}
+{% block body %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Administration</p>
+        <h1>{{ is_edit ? 'Modifier un client' : 'Créer un client' }}</h1>
+    </div>
+</div>
+<section class="panel auth-card">
+    {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+    <form class="form-grid" method="post" action="{{ base_url }}{{ action|trim('/') }}" data-disable-submit="true">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label class="full-width">Nom complet
+            <input name="full_name" autocomplete="name" required minlength="2" maxlength="160" value="{{ values.full_name|default(client ? client.full_name : '') }}">
+        </label>
+        <label class="full-width">Adresse e-mail
+            <input type="email" name="email" autocomplete="email" required maxlength="190" value="{{ values.email|default(client ? client.email : '') }}">
+        </label>
+        {% if not is_edit %}
+            <label class="full-width">Mot de passe (15 caractères minimum)
+                <input type="password" name="password" autocomplete="new-password" required minlength="15">
+            </label>
+            <label class="full-width">Confirmer le mot de passe
+                <input type="password" name="password_confirmation" autocomplete="new-password" required minlength="15">
+            </label>
+        {% endif %}
+        <div class="full-width form-actions">
+            <button class="button button-primary" type="submit">{{ is_edit ? 'Enregistrer les modifications' : 'Créer le client' }}</button>
+            <a class="button button-secondary" href="{{ base_url }}admin/clients">Annuler</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

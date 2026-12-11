@@ -170,6 +170,95 @@ final class AuthService
         );
     }
 
+    /**
+     * Return one page of accounts, without exposing password fields.
+     *
+     * @return array{items:array<int,array<string,mixed>>,page:int,per_page:int,total:int,total_pages:int}
+     */
+    public function clientsPaginated(int $page, int $perPage = 10): array
+    {
+        $perPage = max(1, min(100, $perPage));
+        $countStatement = $this->db->query("SELECT COUNT(*) FROM users WHERE role = 'utilisateur'");
+        if ($countStatement === false) {
+            throw new RuntimeException('Impossible de compter les clients.');
+        }
+        $total = (int) $countStatement->fetchColumn();
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page = min(max(1, $page), $totalPages);
+        $offset = ($page - 1) * $perPage;
+
+        $statement = $this->db->prepare(
+            'SELECT id, full_name, email, role, is_active, created_at '
+            . "FROM users WHERE role = 'utilisateur' ORDER BY full_name, id LIMIT ? OFFSET ?"
+        );
+        if ($statement === false) {
+            throw new RuntimeException('Impossible de préparer la liste des clients.');
+        }
+        $statement->bindValue(1, $perPage, PDO::PARAM_INT);
+        $statement->bindValue(2, $offset, PDO::PARAM_INT);
+        $statement->execute();
+        $items = $statement->fetchAll(PDO::FETCH_ASSOC);
+
+        return [
+            'items' => is_array($items) ? $items : [],
+            'page' => $page,
+            'per_page' => $perPage,
+            'total' => $total,
+            'total_pages' => $totalPages,
+        ];
+    }
+
+    /**
+     * @return array<string,mixed>|null
+     */
+    public function clientById(int $id): ?array
+    {
+        return $this->one(
+            "SELECT id, full_name, email, role, is_active, created_at FROM users WHERE id = ? AND role = 'utilisateur'",
+            [$id]
+        );
+    }
+
+    public function createClient(string $name, string $email, string $password): int
+    {
+        // Registration already validates and hashes the password and assigns the least-privileged role.
+        return $this->register($name, $email, $password);
+    }
+
+    public function updateClient(int $id, string $name, string $email): void
+    {
+        $name = trim($name);
+        $email = strtolower(trim($email));
+
+        if (mb_strlen($name) < 2 || mb_strlen($name) > 160) {
+            throw new InvalidArgumentException('Le nom doit contenir entre 2 et 160 caractères.');
+        }
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            throw new InvalidArgumentException('Adresse e-mail invalide.');
+        }
+        if ($this->clientById($id) === null) {
+            throw new InvalidArgumentException('Client introuvable.');
+        }
+        if ($this->one('SELECT id FROM users WHERE email = ? AND id != ?', [$email, $id]) !== null) {
+            throw new InvalidArgumentException('Cette adresse e-mail est déjà utilisée.');
+        }
+
+        $this->run(
+            "UPDATE users SET full_name = ?, email = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND role = 'utilisateur'",
+            [$name, $email, $id]
+        );
+    }
+
+    public function deleteClient(int $id): bool
+    {
+        $statement = $this->run(
+            "DELETE FROM users WHERE id = ? AND role = 'utilisateur'",
+            [$id]
+        );
+
+        return $statement->rowCount() > 0;
+    }
+
     public function updateUserRole(int $targetId, string $role, bool $active, int $actorId = 0): void
     {
         if (!in_array($role, ['utilisateur', 'gestionnaire', 'administrateur'], true)) {
