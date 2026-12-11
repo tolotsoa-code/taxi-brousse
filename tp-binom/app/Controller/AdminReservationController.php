@@ -46,4 +46,18 @@ class AdminReservationController extends BaseController
         }
         $this->app->redirect('/admin/reservations');
     }
+
+    public function validate(string $id): void
+    {
+        if ($this->requireUser(['administrateur']) === null || !$this->verifyCsrf()) {
+            return;
+        }
+
+        if ($this->reservations->validate((int) $id)) {
+            $this->flash('success', 'La réservation est validée.');
+        } else {
+            $this->flash('error', 'Cette réservation n’existe plus.');
+        }
+        $this->app->redirect('/admin/reservations');
+    }
 }

@@ -54,6 +54,8 @@ CREATE TABLE reservations (
     departure_city_id INTEGER NOT NULL,
     arrival_city_id INTEGER NOT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    status TEXT NOT NULL DEFAULT 'en_attente'
+        CHECK (status IN ('en_attente', 'validee')),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (departure_city_id, arrival_city_id)
         REFERENCES city_routes(departure_city_id, arrival_city_id) ON DELETE CASCADE

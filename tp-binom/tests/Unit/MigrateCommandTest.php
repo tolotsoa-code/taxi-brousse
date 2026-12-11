@@ -130,6 +130,31 @@ class MigrateCommandTest extends TestCase
         $this->assertCount(2, $names);
     }
 
+    public function testReservationStatusMigrationDefaultsExistingRowsToPending(): void
+    {
+        $db = DatabaseFactory::create(new Config([
+            'database' => [
+                'driver' => 'sqlite',
+                'file_path' => ':memory:',
+            ],
+        ]));
+        $db->exec(
+            'CREATE TABLE reservations (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)'
+        );
+        $db->exec("INSERT INTO reservations DEFAULT VALUES");
+        $migration = file_get_contents(
+            dirname(__DIR__, 2) . '/migrations/20261211130000_add_reservation_status.sql'
+        );
+        if ($migration === false) {
+            $this->fail('Reservation status migration could not be read.');
+        }
+        $db->exec($migration);
+
+        $this->assertSame('en_attente', $db->fetchField('SELECT status FROM reservations WHERE id = 1'));
+        $this->expectException(\PDOException::class);
+        $db->exec("UPDATE reservations SET status = 'invalide' WHERE id = 1");
+    }
+
 
     public function testSplitSqlPreservesUtf8Characters(): void
     {

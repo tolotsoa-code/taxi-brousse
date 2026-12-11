@@ -52,7 +52,7 @@ final class ReservationService
     public function all(): array
     {
         $statement = $this->db->prepare(
-            'SELECT reservation.id, reservation.created_at, customer.full_name, customer.email, '
+            'SELECT reservation.id, reservation.created_at, reservation.status, customer.full_name, customer.email, '
             . 'departure.name AS departure, arrival.name AS destination '
             . 'FROM reservations AS reservation '
             . 'INNER JOIN users AS customer ON customer.id = reservation.user_id '
@@ -67,6 +67,28 @@ final class ReservationService
         $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
 
         return is_array($rows) ? $rows : [];
+    }
+
+    public function validate(int $id): bool
+    {
+        $statement = $this->db->prepare(
+            "UPDATE reservations SET status = 'validee' WHERE id = ? AND status = 'en_attente'"
+        );
+        if ($statement === false) {
+            throw new RuntimeException('Impossible de préparer la validation de la réservation.');
+        }
+        $statement->execute([$id]);
+        if ($statement->rowCount() > 0) {
+            return true;
+        }
+
+        $lookup = $this->db->prepare('SELECT status FROM reservations WHERE id = ?');
+        if ($lookup === false) {
+            throw new RuntimeException('Impossible de vérifier la réservation.');
+        }
+        $lookup->execute([$id]);
+
+        return $lookup->fetchColumn() === 'validee';
     }
 
     public function delete(int $id): bool

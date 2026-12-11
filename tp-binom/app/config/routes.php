@@ -52,5 +52,6 @@ $router->group('', function (Router $router) use ($config) {
     $router->post('/admin/clients/@id:[0-9]+/modifier', [ClientController::class, 'update']);
     $router->post('/admin/clients/@id:[0-9]+/supprimer', [ClientController::class, 'delete']);
     $router->get('/admin/reservations', [AdminReservationController::class, 'index']);
+    $router->post('/admin/reservations/@id:[0-9]+/valider', [AdminReservationController::class, 'validate']);
     $router->post('/admin/reservations/@id:[0-9]+/supprimer', [AdminReservationController::class, 'delete']);
 }, [SecurityHeadersMiddleware::class]);

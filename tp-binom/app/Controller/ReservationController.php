@@ -39,7 +39,7 @@ class ReservationController extends BaseController
 
         try {
             $this->reservations->create((int) $user['id'], $departure, $destination);
-            $this->flash('success', 'Votre réservation a été enregistrée.');
+            $this->flash('success', 'Votre demande a été transmise. Elle sera confirmée après validation par un administrateur.');
         } catch (InvalidArgumentException $e) {
             $this->flash('error', $e->getMessage());
         }
