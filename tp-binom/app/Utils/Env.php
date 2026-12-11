@@ -16,6 +16,17 @@ final class Env
      */
     public static function load(string $path): void
     {
+        // PHP may omit environment variables from $_ENV when variables_order excludes E.
+        // Copy the process environment first so mapped config overrides still work.
+        $processEnvironment = getenv();
+        if (is_array($processEnvironment)) {
+            foreach ($processEnvironment as $name => $value) {
+                if (!array_key_exists($name, $_ENV)) {
+                    $_ENV[$name] = $value;
+                }
+            }
+        }
+
         if (!is_file($path) || !is_readable($path)) {
             return;
         }

@@ -32,7 +32,8 @@ class EnvTest extends TestCase
         putenv('TEST_ENV_KEY');
         putenv('TEST_QUOTED');
         putenv('TEST_EXPORT');
-        unset($_ENV['TEST_ENV_KEY'], $_ENV['TEST_QUOTED'], $_ENV['TEST_EXPORT']);
+        putenv('TEST_PROCESS_ENV');
+        unset($_ENV['TEST_ENV_KEY'], $_ENV['TEST_QUOTED'], $_ENV['TEST_EXPORT'], $_ENV['TEST_PROCESS_ENV']);
     }
 
     public function testLoadParsesEnvFile(): void
@@ -42,5 +43,15 @@ class EnvTest extends TestCase
         $this->assertSame('hello', $_ENV['TEST_ENV_KEY'] ?? null);
         $this->assertSame('world', $_ENV['TEST_QUOTED'] ?? null);
         $this->assertSame('yes', $_ENV['TEST_EXPORT'] ?? null);
+    }
+
+    public function testLoadImportsProcessEnvironmentWhenEnvFileIsMissing(): void
+    {
+        putenv('TEST_PROCESS_ENV=from-process');
+        unset($_ENV['TEST_PROCESS_ENV']);
+
+        Env::load($this->path . '.missing');
+
+        $this->assertSame('from-process', $_ENV['TEST_PROCESS_ENV'] ?? null);
     }
 }

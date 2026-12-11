@@ -1,0 +1,11 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Page introuvable{% endblock %}
+{% block body %}
+<section class="panel empty-state">
+    <p class="eyebrow">Erreur 404</p>
+    <h1>Client introuvable</h1>
+    <p>Ce client n’existe pas ou ne fait plus partie des comptes clients.</p>
+    <a class="button button-primary" href="{{ base_url }}admin/clients">Retour à la liste des clients</a>
+</section>
+{% endblock %}
