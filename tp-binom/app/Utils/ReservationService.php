@@ -71,24 +71,83 @@ final class ReservationService
 
     public function validate(int $id): bool
     {
+        $this->db->beginTransaction();
+        try {
+            $statement = $this->db->prepare(
+                "UPDATE reservations SET status = 'validee' WHERE id = ? AND status = 'en_attente'"
+            );
+            if ($statement === false) {
+                throw new RuntimeException('Impossible de préparer la validation de la réservation.');
+            }
+            $statement->execute([$id]);
+
+            if ($statement->rowCount() > 0) {
+                $details = $this->db->prepare(
+                    'SELECT reservation.user_id, departure.name AS departure, arrival.name AS destination '
+                    . 'FROM reservations AS reservation '
+                    . 'INNER JOIN cities AS departure ON departure.id = reservation.departure_city_id '
+                    . 'INNER JOIN cities AS arrival ON arrival.id = reservation.arrival_city_id '
+                    . 'WHERE reservation.id = ?'
+                );
+                if ($details === false) {
+                    throw new RuntimeException('Impossible de préparer la notification de réservation.');
+                }
+                $details->execute([$id]);
+                $reservation = $details->fetch(PDO::FETCH_ASSOC);
+                if (is_array($reservation)) {
+                    $notification = $this->db->prepare(
+                        'INSERT INTO notifications (user_id, reservation_id, message) VALUES (?, ?, ?)'
+                    );
+                    if ($notification === false) {
+                        throw new RuntimeException('Impossible de préparer la notification de réservation.');
+                    }
+                    $message = 'Votre réservation du trajet ' . $reservation['departure'] . ' → '
+                        . $reservation['destination'] . ' a été validée par l’administrateur.';
+                    $notification->execute([(int) $reservation['user_id'], $id, $message]);
+                }
+                $this->db->commit();
+                return true;
+            }
+
+            $lookup = $this->db->prepare('SELECT status FROM reservations WHERE id = ?');
+            if ($lookup === false) {
+                throw new RuntimeException('Impossible de vérifier la réservation.');
+            }
+            $lookup->execute([$id]);
+            $alreadyValidated = $lookup->fetchColumn() === 'validee';
+            $this->db->commit();
+
+            return $alreadyValidated;
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    /**
+     * @return array<int,array{id:int,message:string,created_at:string}>
+     */
+    public function notificationsForUser(int $userId): array
+    {
         $statement = $this->db->prepare(
-            "UPDATE reservations SET status = 'validee' WHERE id = ? AND status = 'en_attente'"
+            'SELECT id, message, created_at FROM notifications WHERE user_id = ? '
+            . 'ORDER BY created_at DESC, id DESC LIMIT 20'
         );
         if ($statement === false) {
-            throw new RuntimeException('Impossible de préparer la validation de la réservation.');
+            throw new RuntimeException('Impossible de préparer la liste des notifications.');
         }
-        $statement->execute([$id]);
-        if ($statement->rowCount() > 0) {
-            return true;
-        }
+        $statement->execute([$userId]);
+        $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
 
-        $lookup = $this->db->prepare('SELECT status FROM reservations WHERE id = ?');
-        if ($lookup === false) {
-            throw new RuntimeException('Impossible de vérifier la réservation.');
-        }
-        $lookup->execute([$id]);
-
-        return $lookup->fetchColumn() === 'validee';
+        return array_map(static function (array $row): array {
+            return [
+                'id' => (int) $row['id'],
+                'message' => (string) $row['message'],
+                'created_at' => (string) $row['created_at'],
+            ];
+        }, is_array($rows) ? $rows : []);
     }
 
     public function delete(int $id): bool

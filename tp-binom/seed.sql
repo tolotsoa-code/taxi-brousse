@@ -65,4 +65,5 @@ INSERT INTO _migrations (name, applied_at) VALUES
     ('20261209130000_create_reservations.sql', CURRENT_TIMESTAMP),
     ('20261211130000_add_reservation_status.sql', CURRENT_TIMESTAMP),
     ('20261211160000_add_email_verification.sql', CURRENT_TIMESTAMP),
-    ('20261214120000_allow_immediate_login.sql', CURRENT_TIMESTAMP);
+    ('20261214120000_allow_immediate_login.sql', CURRENT_TIMESTAMP),
+    ('20261214140000_add_reservation_notifications.sql', CURRENT_TIMESTAMP);

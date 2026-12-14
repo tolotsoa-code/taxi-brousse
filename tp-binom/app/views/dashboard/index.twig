@@ -24,4 +24,19 @@
         {% endif %}
     </div>
 </section>
+<section class="panel notifications-panel" aria-labelledby="notifications-heading">
+    <h2 id="notifications-heading">Notifications</h2>
+    {% if notifications is empty %}
+        <p class="muted">Vous n’avez pas encore de notification.</p>
+    {% else %}
+        <ul class="notification-list">
+            {% for notification in notifications %}
+                <li>
+                    <p>{{ notification.message }}</p>
+                    <time datetime="{{ notification.created_at }}">{{ notification.created_at|date('d/m/Y à H:i') }}</time>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>
 {% endblock %}

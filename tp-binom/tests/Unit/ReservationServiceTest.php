@@ -45,5 +45,11 @@ class ReservationServiceTest extends TestCase
         $this->assertTrue($service->validate($reservationId));
         $this->assertFalse($service->validate($reservationId + 100));
         $this->assertSame('validee', $service->all()[0]['status']);
+        $notifications = $service->notificationsForUser($userId);
+        $this->assertCount(1, $notifications);
+        $this->assertSame(
+            'Votre réservation du trajet Antananarivo → Antsirabe a été validée par l’administrateur.',
+            $notifications[0]['message']
+        );
     }
 }
