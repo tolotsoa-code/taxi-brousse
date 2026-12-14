@@ -50,16 +50,12 @@ class AuthController extends BaseController
         }
         $data = $this->input();
         try {
-            $id = $this->auth->register(
+            $this->auth->register(
                 (string) ($data['full_name'] ?? ''),
                 (string) ($data['email'] ?? ''),
                 (string) ($data['password'] ?? '')
             );
-            $verification = $this->auth->createEmailVerification($id);
-            if ($verification !== null) {
-                $this->verificationMailer->send($verification['email'], $verification['token']);
-            }
-            $this->flash('info', 'Compte créé. Vérifiez votre adresse e-mail avant de vous connecter.');
+            $this->flash('success', 'Compte créé. Vous pouvez maintenant vous connecter.');
             $this->app->redirect('/connexion');
         } catch (InvalidArgumentException $e) {
             $this->renderPage('auth/register', [

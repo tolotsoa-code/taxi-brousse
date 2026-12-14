@@ -60,7 +60,7 @@ class AuthServiceTest extends TestCase
         }
     }
 
-    public function testRegistrationHashesPasswordAndUsesTheLeastPrivilegedRole(): void
+    public function testRegistrationCreatesVerifiedAccountAndHashesPassword(): void
     {
         $password = str_repeat('a', 15);
         $id = $this->auth->register('Utilisateur Test', 'user@example.test', $password);
@@ -69,19 +69,19 @@ class AuthServiceTest extends TestCase
         $this->assertNotNull($user);
         $this->assertSame($id, (int) $user['id']);
         $this->assertSame('utilisateur', $user['role']);
-        $this->assertNull($user['email_verified_at']);
-        $this->assertSame('user@example.test', $user['pending_email']);
+        $this->assertNotNull($user['email_verified_at']);
+        $this->assertNull($user['pending_email']);
         $this->assertNotSame($password, $user['password_hash']);
         $this->assertTrue(password_verify($password, (string) $user['password_hash']));
     }
 
-    public function testEmailVerificationIsRequiredAndTokenIsSingleUse(): void
+    public function testEmailChangeVerificationTokenIsSingleUse(): void
     {
         $id = $this->auth->register('Utilisateur Test', 'user@example.test', str_repeat('a', 15));
-        $verification = $this->auth->createEmailVerificationForEmail('USER@example.test');
+        $verification = $this->auth->updateProfile($id, 'Utilisateur Test', 'new@example.test');
 
         $this->assertNotNull($verification);
-        $this->assertSame('user@example.test', $verification['email']);
+        $this->assertSame('new@example.test', $verification['email']);
         $this->assertTrue($this->auth->isEmailVerificationTokenValid($verification['token']));
         $this->assertNull($this->auth->createEmailVerificationForEmail('user@example.test'));
         $statement = $this->db->query('SELECT token_hash FROM email_verifications WHERE user_id = ' . $id);
@@ -91,13 +91,33 @@ class AuthServiceTest extends TestCase
         $this->auth->verifyEmail($verification['token']);
         $user = $this->auth->userById($id);
         $this->assertNotNull($user);
-        $this->assertSame('user@example.test', $user['email']);
+        $this->assertSame('new@example.test', $user['email']);
         $this->assertNotNull($user['email_verified_at']);
         $this->assertNull($user['pending_email']);
         $this->assertFalse($this->auth->isEmailVerificationTokenValid($verification['token']));
 
         $this->expectException(InvalidArgumentException::class);
         $this->auth->verifyEmail($verification['token']);
+    }
+
+    public function testMigrationActivatesExistingUnverifiedRegistrations(): void
+    {
+        $this->db->exec(
+            "INSERT INTO users (full_name, email, pending_email, password_hash) "
+            . "VALUES ('Ancien compte', 'old@example.test', 'old@example.test', 'hash')"
+        );
+        $migration = file_get_contents(
+            dirname(__DIR__, 2) . '/migrations/20261214120000_allow_immediate_login.sql'
+        );
+        if ($migration === false) {
+            $this->fail('Immediate login migration could not be read.');
+        }
+        $this->db->exec($migration);
+
+        $user = $this->auth->userByEmail('old@example.test');
+        $this->assertNotNull($user);
+        $this->assertNotNull($user['email_verified_at']);
+        $this->assertNull($user['pending_email']);
     }
 
     public function testRegistrationRejectsShortPasswordsAndDuplicateEmail(): void

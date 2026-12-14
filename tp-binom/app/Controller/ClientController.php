@@ -86,11 +86,7 @@ class ClientController extends BaseController
                 throw new InvalidArgumentException('Les deux mots de passe ne correspondent pas.');
             }
             $id = $this->auth->createClient($name, $email, $password);
-            $verification = $this->auth->createEmailVerification($id);
-            if ($verification !== null) {
-                $this->verificationMailer->send($verification['email'], $verification['token']);
-            }
-            $this->flash('info', 'Le client a été créé. Son adresse e-mail doit être confirmée avant la connexion.');
+            $this->flash('success', 'Le client a été créé et peut maintenant se connecter.');
             $this->app->redirect('/admin/clients/' . $id);
         } catch (InvalidArgumentException $e) {
             $this->renderPage('clients/form', [

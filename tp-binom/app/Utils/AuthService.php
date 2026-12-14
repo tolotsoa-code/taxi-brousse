@@ -61,8 +61,9 @@ final class AuthService
         }
 
         $this->run(
-            'INSERT INTO users (full_name, email, pending_email, password_hash, role) VALUES (?, ?, ?, ?, ?)',
-            [$name, $email, $email, password_hash($password, PASSWORD_DEFAULT), 'utilisateur']
+            'INSERT INTO users (full_name, email, password_hash, role, email_verified_at) '
+            . "VALUES (?, ?, ?, 'utilisateur', CURRENT_TIMESTAMP)",
+            [$name, $email, password_hash($password, PASSWORD_DEFAULT)]
         );
         return (int) $this->db->lastInsertId();
     }
