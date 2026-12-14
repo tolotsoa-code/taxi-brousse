@@ -32,12 +32,12 @@ final class DestinationService
     }
 
     /**
-     * @return array<int,array{destination:string,price_ariary:int|null,duration_minutes:int|null,duration_label:string,distance_km:int|null,service_type:string,next_departure:string|null}>
+     * @return array<int,array{destination_id:int,destination:string,price_ariary:int|null,duration_minutes:int|null,duration_label:string,distance_km:int|null,service_type:string,next_departure:string|null}>
      */
     public function routesFor(string $departure): array
     {
         $statement = $this->db->prepare(
-            'SELECT arrival.name AS destination, route.price_ariary, route.duration_minutes, '
+            'SELECT arrival.id AS destination_id, arrival.name AS destination, route.price_ariary, route.duration_minutes, '
             . 'route.distance_km, route.service_type '
             . 'FROM city_routes AS route '
             . 'INNER JOIN cities AS departure ON departure.id = route.departure_city_id '
@@ -53,6 +53,7 @@ final class DestinationService
         $nextDepartures = $this->nextDeparturesAvailable() ? $this->nextDeparturesFor($departure) : [];
 
         foreach ($routes as &$route) {
+            $route['destination_id'] = (int) $route['destination_id'];
             $destination = strtolower((string) $route['destination']);
             $route['price_ariary'] = $route['price_ariary'] === null
                 ? null
@@ -74,6 +75,20 @@ final class DestinationService
         unset($route);
 
         return $routes;
+    }
+
+    /**
+     * @return array{destination_id:int,destination:string,price_ariary:int|null,duration_minutes:int|null,duration_label:string,distance_km:int|null,service_type:string,next_departure:string|null}|null
+     */
+    public function routeFor(string $departure, int $destinationId): ?array
+    {
+        foreach ($this->routesFor($departure) as $route) {
+            if ($route['destination_id'] === $destinationId) {
+                return $route;
+            }
+        }
+
+        return null;
     }
 
     /**

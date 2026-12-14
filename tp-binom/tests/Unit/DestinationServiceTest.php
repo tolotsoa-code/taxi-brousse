@@ -70,12 +70,18 @@ class DestinationServiceTest extends TestCase
         $antsirabe = array_values(array_filter($routes, static function (array $route): bool {
             return $route['destination'] === 'Antsirabe';
         }))[0];
+        $this->assertGreaterThan(0, $antsirabe['destination_id']);
         $this->assertSame(25000, $antsirabe['price_ariary']);
         $this->assertSame(240, $antsirabe['duration_minutes']);
         $this->assertSame('4 h', $antsirabe['duration_label']);
         $this->assertSame(169, $antsirabe['distance_km']);
         $this->assertSame('Liaison régionale', $antsirabe['service_type']);
         $this->assertNull($antsirabe['next_departure']);
+        $this->assertSame(
+            $antsirabe,
+            $service->routeFor('Antananarivo', $antsirabe['destination_id'])
+        );
+        $this->assertNull($service->routeFor('Fianarantsoa', $antsirabe['destination_id']));
         $this->assertSame(
             ['Mahajanga'],
             array_column($service->routesFor('Antsirabe'), 'destination')

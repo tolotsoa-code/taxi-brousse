@@ -1,0 +1,11 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Destination introuvable{% endblock %}
+{% block body %}
+<section class="panel empty-state">
+    <p class="eyebrow">Erreur 404</p>
+    <h1>Destination introuvable</h1>
+    <p>Cette destination n’existe pas ou n’est pas disponible depuis cette ville.</p>
+    <a class="button button-primary" href="{{ base_url }}destinations">Retour aux destinations</a>
+</section>
+{% endblock %}

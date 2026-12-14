@@ -47,7 +47,7 @@
                         data-next-departure="{{ route.next_departure|default('9999-12-31 23:59:59') }}"
                     >
                         <div class="route-card-heading">
-                            <h2>{{ route.destination }}</h2>
+                            <h2><a class="route-card-link" href="{{ base_url }}destinations/{{ route.destination_id }}?depart={{ selected_departure|url_encode }}">{{ route.destination }}</a></h2>
                             <span aria-hidden="true">›</span>
                         </div>
                         <p class="route-details">

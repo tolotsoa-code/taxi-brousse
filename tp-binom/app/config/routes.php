@@ -29,6 +29,7 @@ $router->group('', function (Router $router) use ($config) {
     $router->get('/reservation', [DestinationController::class, 'reservation']);
     $router->post('/reservation/creer', [ReservationController::class, 'create']);
     $router->get('/destinations', [DestinationController::class, 'index']);
+    $router->get('/destinations/@id:[0-9]+', [DestinationController::class, 'show']);
     $router->get('/inscription', [AuthController::class, 'registerForm']);
     $router->post('/inscription', [AuthController::class, 'register']);
     $router->get('/renvoyer-verification', [AuthController::class, 'resendVerificationForm']);

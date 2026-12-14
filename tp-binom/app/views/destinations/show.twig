@@ -1,0 +1,22 @@
+{% extends 'layout.twig' %}
+
+{% block body_class %}destinations-theme{% endblock %}
+{% block title %}{{ route.destination }}{% endblock %}
+{% block body %}
+<section class="destination-detail">
+    <a class="text-link" href="{{ base_url }}destinations?depart={{ departure|url_encode }}">← Retour aux destinations</a>
+    <p class="eyebrow">Détail de la destination</p>
+    <h1>{{ route.destination }}</h1>
+    <p class="destination-detail-lead">Trajet au départ de {{ departure }}.</p>
+
+    <dl class="destination-detail-grid">
+        <div><dt>Tarif indicatif</dt><dd>{% if route.price_ariary is not null %}{{ route.price_ariary|number_format(0, ',', ' ') }} Ar{% else %}À confirmer{% endif %}</dd></div>
+        <div><dt>Durée estimée</dt><dd>{% if route.duration_label %}{{ route.duration_label }}{% else %}À confirmer{% endif %}</dd></div>
+        <div><dt>Distance</dt><dd>{% if route.distance_km is not null %}Environ {{ route.distance_km }} km{% else %}À confirmer{% endif %}</dd></div>
+        <div><dt>Type de liaison</dt><dd>{{ route.service_type }}</dd></div>
+        <div><dt>Prochain départ</dt><dd>{% if route.next_departure %}{{ route.next_departure|date('d/m/Y, H:i') }}{% else %}À confirmer{% endif %}</dd></div>
+    </dl>
+
+    <a class="button button-primary" href="{{ base_url }}reservation?depart={{ departure|url_encode }}">Réserver ce trajet</a>
+</section>
+{% endblock %}

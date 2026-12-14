@@ -29,6 +29,29 @@ class DestinationController extends BaseController
         $this->renderBrowser('Destinations', false);
     }
 
+    public function show(string $id): void
+    {
+        $departures = $this->destinations->departures();
+        $requestedDeparture = $this->app->request()->query['depart'] ?? null;
+        $departure = is_string($requestedDeparture)
+            && in_array($requestedDeparture, $departures, true)
+                ? $requestedDeparture
+                : ($departures[0] ?? '');
+        $route = $departure === '' ? null : $this->destinations->routeFor($departure, (int) $id);
+
+        if ($route === null) {
+            $this->app->response()->status(404);
+            $this->renderPage('destinations/not_found', ['title' => 'Destination introuvable']);
+            return;
+        }
+
+        $this->renderPage('destinations/show', [
+            'title' => $route['destination'],
+            'departure' => $departure,
+            'route' => $route,
+        ]);
+    }
+
     public function reservation(): void
     {
         if ($this->requireUser([], '/reservation') === null) {
